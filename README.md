@@ -8,6 +8,8 @@
 
 A full-stack e-commerce web application for PCs, laptops, and hardware components, featuring an interactive **Custom PC Builder** and a role-based **Admin Dashboard**.
 
+🔗 **Live Demo:** [https://lightningpc.vercel.app](https://lightningpc.vercel.app) | **API:** [https://lightningpc-api.onrender.com/api/test](https://lightningpc-api.onrender.com/api/test)
+
 ## 📸 Screenshots
 
 | Home Page |
