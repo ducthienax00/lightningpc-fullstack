@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, RotateCcw, Search, Laptop, Sparkles } from 'lucide-react';
+import { RotateCcw, Search, Laptop, Sparkles } from 'lucide-react';
 import productService from '../services/productService';
 import ProductCard from '../components/product/ProductCard';
 import { PRICE_RANGES, SORT_OPTIONS } from '../lib/constants';
 import { Product } from '../types';
 
 const LaptopPage: React.FC = () => {
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
   const initialBrand = searchParams.get('brand') || 'All';
@@ -19,10 +18,8 @@ const LaptopPage: React.FC = () => {
   const [selectedPriceRange, setSelectedPriceRange] = useState<number>(0);
   const [sortBy, setSortBy] = useState<string>('default');
 
-  // Danh sách các thương hiệu Laptop
   const brands = ['All', 'Apple', 'ASUS', 'Acer', 'MSI', 'Lenovo', 'Dell', 'Gigabyte'];
 
-  // === 2. GỌI API (EFFECTS) ===
   useEffect(() => {
     const fetchLaptops = async () => {
       try {
@@ -31,8 +28,8 @@ const LaptopPage: React.FC = () => {
         const params = {
           search: searchTerm || undefined,
           brand: selectedBrand !== 'All' ? selectedBrand : undefined,
-          minPrice: (priceFilter && priceFilter.min !== null) ? priceFilter.min : undefined,
-          maxPrice: (priceFilter && priceFilter.max !== null) ? priceFilter.max : undefined,
+          minPrice: priceFilter && priceFilter.min !== null ? priceFilter.min : undefined,
+          maxPrice: priceFilter && priceFilter.max !== null ? priceFilter.max : undefined,
           sort: sortBy !== 'default' ? sortBy : undefined
         };
 
@@ -48,7 +45,6 @@ const LaptopPage: React.FC = () => {
     fetchLaptops();
   }, [searchTerm, selectedBrand, selectedPriceRange, sortBy]);
 
-  // Cập nhật searchTerm và selectedBrand khi URL thay đổi
   useEffect(() => {
     const q = searchParams.get('search');
     setSearchTerm(q !== null ? q : '');
@@ -57,7 +53,6 @@ const LaptopPage: React.FC = () => {
     setSelectedBrand(b !== null ? b : 'All');
   }, [searchParams]);
 
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
   const handleResetFilter = () => {
     setSearchTerm('');
     setSelectedBrand('All');
@@ -66,39 +61,41 @@ const LaptopPage: React.FC = () => {
     setSearchParams({});
   };
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
     <div className="category-page">
       <div className="container">
-        {/* Page Banner Header */}
         <div className="page-header-banner">
           <div className="header-badge">
             <Laptop size={18} className="text-accent" />
             <span>LAPTOP CHÍNH HÃNG</span>
           </div>
-          <h1>LAPTOP GAMING & ĐỒ HỌA CAO CẤP</h1>
+          <h1>LAPTOP GAMING &amp; ĐỒ HỌA CAO CẤP</h1>
           <p>
-            Tổng hợp 30 mẫu Laptop Gaming đỉnh cao từ ASUS ROG, TUF, Acer Nitro, MSI, Legion trang bị GPU RTX thế hệ mới nhất.
+            Tổng hợp các mẫu Laptop Gaming &amp; Workstation từ ASUS ROG, TUF, Acer Nitro, MSI, Legion trang bị GPU RTX thế hệ mới nhất.
           </p>
         </div>
 
-        {/* Filter Toolbar */}
         <div className="filter-toolbar">
-          {/* Search box */}
           <div className="toolbar-search">
+            <label htmlFor="laptop-search-input" className="sr-only">
+              Tìm kiếm mẫu Laptop
+            </label>
             <Search size={18} className="search-icon" />
             <input
-              type="text"
+              id="laptop-search-input"
+              type="search"
               placeholder="Tìm theo tên máy, chip i7/i9 hoặc card RTX..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          {/* Brand select */}
           <div className="filter-group">
-            <span className="filter-label">Hãng:</span>
+            <label htmlFor="laptop-brand-select" className="filter-label">
+              Hãng:
+            </label>
             <select
+              id="laptop-brand-select"
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
               className="filter-select"
@@ -111,10 +108,12 @@ const LaptopPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Price Range select */}
           <div className="filter-group">
-            <span className="filter-label">Mức giá:</span>
+            <label htmlFor="laptop-price-select" className="filter-label">
+              Mức giá:
+            </label>
             <select
+              id="laptop-price-select"
               value={selectedPriceRange}
               onChange={(e) => setSelectedPriceRange(Number(e.target.value))}
               className="filter-select"
@@ -127,10 +126,12 @@ const LaptopPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Sort select */}
           <div className="filter-group">
-            <span className="filter-label">Sắp xếp:</span>
+            <label htmlFor="laptop-sort-select" className="filter-label">
+              Sắp xếp:
+            </label>
             <select
+              id="laptop-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="filter-select"
@@ -143,28 +144,28 @@ const LaptopPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Reset Filters */}
           <button
+            type="button"
             onClick={handleResetFilter}
-            className="btn btn-reset"
+            className="btn-reset-filter"
             title="Đặt lại bộ lọc"
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={15} />
             <span>Làm mới</span>
           </button>
         </div>
 
-        {/* Results Count Bar */}
         <div className="results-count-bar">
-          <span>Tìm thấy <strong>{laptops.length}</strong> mẫu Laptop phù hợp</span>
+          <span>
+            Tìm thấy <strong>{laptops.length}</strong> mẫu Laptop phù hợp
+          </span>
         </div>
 
-        {/* Product Grid / Loading / Empty */}
         {loading ? (
           <div className="loading-spinner">Đang nạp danh sách Laptop...</div>
         ) : laptops.length === 0 ? (
           <div className="empty-results-box coming-soon-box">
-            <Sparkles size={52} className="text-accent" />
+            <Sparkles size={48} className="text-accent" />
             <h3>
               {selectedBrand === 'Apple'
                 ? 'Sản phẩm Apple MacBook chính hãng sẽ sớm có mặt trên gian hàng!'
@@ -172,10 +173,10 @@ const LaptopPage: React.FC = () => {
             </h3>
             <p>
               {selectedBrand === 'Apple'
-                ? 'Lightning PC đang chuẩn bị nhập khẩu chính hãng các dòng MacBook Air, MacBook Pro M3/M4 Series. Quý khách vui lòng liên hệ Hotline để được tư vấn và đặt trước với ưu đãi tốt nhất!'
+                ? 'Lightning PC đang chuẩn bị nhập khẩu chính hãng các dòng MacBook Air, MacBook Pro M3/M4 Series. Quý khách vui lòng liên hệ Hotline 1900 8888 để đặt trước!'
                 : 'Hãy thử thay đổi từ khóa tìm kiếm hoặc bấm nút làm mới bộ lọc phía trên.'}
             </p>
-            <button onClick={handleResetFilter} className="btn btn-primary">
+            <button type="button" onClick={handleResetFilter} className="btn btn-primary">
               {selectedBrand === 'Apple' ? 'Xem Tất Cả Laptop Sẵn Hàng' : 'Xóa bộ lọc'}
             </button>
           </div>

@@ -10,15 +10,11 @@ import {
   RefreshCw,
   X,
   CheckCircle,
+  AlertCircle,
   Cpu,
-  Layers,
-  HardDrive,
-  Tv,
   ChevronLeft,
   ChevronRight,
-  Filter,
   BarChart3,
-  SlidersHorizontal,
   Server
 } from 'lucide-react';
 import productService from '../services/productService';
@@ -29,14 +25,15 @@ import { formatVND } from '../lib/formatters';
 import { Product, User, ComponentItem } from '../types';
 
 type AdminTab = 'overview' | 'products' | 'components' | 'users';
+type ComponentWithMeta = ComponentItem & { type?: string };
 
 const AdminPage: React.FC = () => {
   const { user } = useAuth();
 
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [adminNotice, setAdminNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // State Sản phẩm (PC & Laptop)
+  // Products State
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
   const [productSearch, setProductSearch] = useState<string>('');
@@ -44,19 +41,19 @@ const AdminPage: React.FC = () => {
   const [productPage, setProductPage] = useState<number>(1);
   const itemsPerPage = 8;
 
-  // State Linh kiện PC Builder
-  const [componentsList, setComponentsList] = useState<ComponentItem[]>([]);
+  // Components State
+  const [componentsList, setComponentsList] = useState<ComponentWithMeta[]>([]);
   const [loadingComponents, setLoadingComponents] = useState<boolean>(false);
   const [componentTypeFilter, setComponentTypeFilter] = useState<string>('all');
   const [componentSearch, setComponentSearch] = useState<string>('');
   const [componentPage, setComponentPage] = useState<number>(1);
 
-  // State Người dùng
+  // Users State
   const [users, setUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState<boolean>(false);
   const [userSearch, setUserSearch] = useState<string>('');
 
-  // State Modal Thêm Sản Phẩm Mới
+  // Add Product Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [submittingProduct, setSubmittingProduct] = useState<boolean>(false);
   const [newProduct, setNewProduct] = useState({
@@ -74,7 +71,6 @@ const AdminPage: React.FC = () => {
     storage: '1TB PCIe Gen4 SSD'
   });
 
-  // === 2. GỌI API (EFFECTS) ===
   const fetchProducts = async () => {
     try {
       setLoadingProducts(true);
@@ -91,15 +87,14 @@ const AdminPage: React.FC = () => {
   const fetchComponents = async () => {
     try {
       setLoadingComponents(true);
-      const res: any = await builderService.getAllComponents();
-      let list: ComponentItem[] = [];
+      const res = await builderService.getAllComponents();
+      const list: ComponentWithMeta[] = [];
       if (Array.isArray(res?.data)) {
-        list = res.data;
+        list.push(...res.data);
       } else if (res?.data && typeof res.data === 'object') {
-        // Backend returns components grouped by category object: { cpu: [...], vga: [...] }
-        Object.entries(res.data).forEach(([type, items]: [string, any]) => {
+        Object.entries(res.data as Record<string, unknown>).forEach(([type, items]) => {
           if (Array.isArray(items)) {
-            items.forEach((item) => {
+            items.forEach((item: ComponentWithMeta) => {
               list.push({ ...item, type: item.type || type });
             });
           }
@@ -133,7 +128,19 @@ const AdminPage: React.FC = () => {
     fetchUsers();
   }, []);
 
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
+  useEffect(() => {
+    if (!isAddModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsAddModalOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAddModalOpen]);
+
   const handleDeleteProduct = async (id: string, name: string) => {
     if (!window.confirm(`Bạn có chắc muốn XÓA vĩnh viễn sản phẩm "${name}" khỏi cơ sở dữ liệu MongoDB?`)) {
       return;
@@ -142,18 +149,19 @@ const AdminPage: React.FC = () => {
     try {
       const res = await productService.deleteProduct(id);
       if (res?.success) {
-        alert('✅ Đã xóa sản phẩm thành công!');
-        setProducts((prev) => prev.filter((p) => p.id !== id && (p as any)._id !== id));
+        setAdminNotice({ type: 'success', text: `Đã xóa sản phẩm "${name}" thành công.` });
+        setProducts((prev) => prev.filter((p) => p.id !== id && p._id !== id));
       }
-    } catch (err: any) {
-      alert(`❌ Xóa sản phẩm thất bại: ${err?.message || 'Lỗi server'}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Lỗi máy chủ';
+      setAdminNotice({ type: 'error', text: `Xóa sản phẩm thất bại: ${msg}` });
     }
   };
 
   const handleCreateProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProduct.name.trim()) {
-      alert('Vui lòng nhập tên sản phẩm!');
+      setAdminNotice({ type: 'error', text: 'Vui lòng nhập tên sản phẩm!' });
       return;
     }
 
@@ -182,18 +190,21 @@ const AdminPage: React.FC = () => {
 
       const res = await productService.createProduct(payload);
       if (res?.success) {
-        alert('🎉 Đã thêm sản phẩm mới vào Database thành công!');
+        setAdminNotice({
+          type: 'success',
+          text: `Đã thêm sản phẩm "${payload.name}" vào MongoDB thành công!`
+        });
         setIsAddModalOpen(false);
         fetchProducts();
       }
-    } catch (err: any) {
-      alert(`❌ Lỗi khi thêm sản phẩm: ${err?.message || 'Vui lòng kiểm tra lại'}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Vui lòng kiểm tra lại dữ liệu';
+      setAdminNotice({ type: 'error', text: `Lỗi khi thêm sản phẩm: ${msg}` });
     } finally {
       setSubmittingProduct(false);
     }
   };
 
-  // KPIs
   const safeProducts = Array.isArray(products) ? products : [];
   const safeComponents = Array.isArray(componentsList) ? componentsList : [];
   const safeUsers = Array.isArray(users) ? users : [];
@@ -202,13 +213,13 @@ const AdminPage: React.FC = () => {
   const pcCount = safeProducts.filter((p) => (p?.category || '').toLowerCase() === 'pc').length;
   const laptopCount = safeProducts.filter((p) => (p?.category || '').toLowerCase() === 'laptop').length;
 
-  // Lọc sản phẩm & phân trang
   const filteredProducts = safeProducts.filter((p) => {
     const matchSearch = productSearch
       ? (p?.name || '').toLowerCase().includes(productSearch.toLowerCase().trim()) ||
         (p?.brand || '').toLowerCase().includes(productSearch.toLowerCase().trim())
       : true;
-    const matchCat = filterCategory === 'all' ? true : (p?.category || '').toLowerCase() === filterCategory.toLowerCase();
+    const matchCat =
+      filterCategory === 'all' ? true : (p?.category || '').toLowerCase() === filterCategory.toLowerCase();
     return matchSearch && matchCat;
   });
 
@@ -218,13 +229,12 @@ const AdminPage: React.FC = () => {
     productPage * itemsPerPage
   );
 
-  // Lọc linh kiện & phân trang
   const filteredComponents = safeComponents.filter((c) => {
     const matchSearch = componentSearch
       ? (c?.name || '').toLowerCase().includes(componentSearch.toLowerCase().trim()) ||
         (c?.brand || '').toLowerCase().includes(componentSearch.toLowerCase().trim())
       : true;
-    const matchType = componentTypeFilter === 'all' ? true : (c as any).type === componentTypeFilter;
+    const matchType = componentTypeFilter === 'all' ? true : c.type === componentTypeFilter;
     return matchSearch && matchType;
   });
 
@@ -234,36 +244,38 @@ const AdminPage: React.FC = () => {
     componentPage * 10
   );
 
-  // Lọc người dùng
   const filteredUsers = safeUsers.filter((u) => {
     return userSearch
       ? (u?.name || '').toLowerCase().includes(userSearch.toLowerCase().trim()) ||
-        (u?.email || '').toLowerCase().includes(userSearch.toLowerCase().trim())
+          (u?.email || '').toLowerCase().includes(userSearch.toLowerCase().trim())
       : true;
   });
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
     <div className="admin-page">
       <div className="container">
         {/* Header Admin Pro */}
         <div className="admin-header">
           <div className="admin-title-group">
-            <div className="admin-badge-icon">
-              <ShieldCheck size={28} className="text-accent" />
+            <div className="admin-badge-icon" aria-hidden="true">
+              <ShieldCheck size={26} className="text-accent" />
             </div>
             <div>
-              <h1>HỆ THỐNG QUẢN TRỊ ADMIN PRO (DASHBOARD)</h1>
-              <p>Quản lý sản phẩm MongoDB, kho linh kiện khổng lồ & người dùng thời gian thực</p>
+              <h1 className="admin-title">HỆ THỐNG QUẢN TRỊ ADMIN PRO</h1>
+              <p className="admin-subtitle">
+                Quản lý sản phẩm MongoDB, kho linh kiện PC Builder &amp; người dùng thời gian thực
+              </p>
             </div>
           </div>
 
           <div className="admin-header-actions">
             <button
+              type="button"
               onClick={() => {
                 fetchProducts();
                 fetchComponents();
                 fetchUsers();
+                setAdminNotice({ type: 'success', text: 'Đã đồng bộ dữ liệu mới nhất từ MongoDB.' });
               }}
               className="btn btn-outline"
               title="Đồng bộ dữ liệu từ MongoDB"
@@ -271,16 +283,36 @@ const AdminPage: React.FC = () => {
               <RefreshCw size={16} />
               <span>Đồng bộ</span>
             </button>
-            <button onClick={() => setIsAddModalOpen(true)} className="btn btn-primary">
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="btn btn-primary"
+            >
               <Plus size={18} />
               <span>Thêm Sản Phẩm Mới</span>
             </button>
           </div>
         </div>
 
-        {/* Layout Admin: Sidebar bên trái + Nội dung bên phải */}
+        {adminNotice && (
+          <div className={`admin-status-banner ${adminNotice.type}`} role="status">
+            <div className="admin-status-left">
+              {adminNotice.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+              <span>{adminNotice.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAdminNotice(null)}
+              className="admin-status-close"
+              aria-label="Đóng thông báo"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* Layout Admin: Sidebar + Main Panel */}
         <div className="admin-pro-layout">
-          {/* SIDEBAR ĐIỀU HƯỚNG ADMIN */}
           <aside className="admin-sidebar">
             <div className="admin-user-profile-card">
               <div className="avatar-circle">
@@ -292,8 +324,9 @@ const AdminPage: React.FC = () => {
               </div>
             </div>
 
-            <nav className="admin-nav-menu">
+            <nav className="admin-nav-menu" aria-label="Menu quản trị">
               <button
+                type="button"
                 onClick={() => setActiveTab('overview')}
                 className={`admin-nav-item ${activeTab === 'overview' ? 'active' : ''}`}
               >
@@ -302,14 +335,16 @@ const AdminPage: React.FC = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('products')}
                 className={`admin-nav-item ${activeTab === 'products' ? 'active' : ''}`}
               >
                 <Package size={18} />
-                <span>Quản Lý PC & Laptop ({products.length})</span>
+                <span>PC &amp; Laptop ({products.length})</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('components')}
                 className={`admin-nav-item ${activeTab === 'components' ? 'active' : ''}`}
               >
@@ -318,34 +353,37 @@ const AdminPage: React.FC = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('users')}
                 className={`admin-nav-item ${activeTab === 'users' ? 'active' : ''}`}
               >
                 <Users size={18} />
-                <span>Quản Lý Người Dùng ({users.length})</span>
+                <span>Người Dùng ({users.length})</span>
               </button>
             </nav>
           </aside>
 
-          {/* MAIN PANEL NỘI DUNG ADMIN */}
-          <main className="admin-main-panel">
-            {/* 1. TAB OVERVIEW (THỐNG KÊ TỔNG QUAN) */}
+          {/* MAIN PANEL */}
+          <div className="admin-main-panel">
+            {/* 1. TAB OVERVIEW */}
             {activeTab === 'overview' && (
               <div className="admin-overview-view">
                 <div className="admin-kpi-grid">
                   <div className="kpi-card">
-                    <div className="kpi-icon-wrapper kpi-cyan">
+                    <div className="kpi-icon-wrapper kpi-cyan" aria-hidden="true">
                       <Package size={24} />
                     </div>
                     <div className="kpi-info">
                       <span className="kpi-title">Tổng sản phẩm</span>
                       <div className="kpi-value">{products.length} máy</div>
-                      <span className="kpi-sub">{pcCount} PC Gaming • {laptopCount} Laptop</span>
+                      <span className="kpi-sub">
+                        {pcCount} PC Gaming • {laptopCount} Laptop
+                      </span>
                     </div>
                   </div>
 
                   <div className="kpi-card">
-                    <div className="kpi-icon-wrapper kpi-purple">
+                    <div className="kpi-icon-wrapper kpi-purple" aria-hidden="true">
                       <Cpu size={24} />
                     </div>
                     <div className="kpi-info">
@@ -356,7 +394,7 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="kpi-card">
-                    <div className="kpi-icon-wrapper kpi-green">
+                    <div className="kpi-icon-wrapper kpi-green" aria-hidden="true">
                       <DollarSign size={24} />
                     </div>
                     <div className="kpi-info">
@@ -367,29 +405,31 @@ const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Khối tình trạng hệ thống & MongoDB */}
                 <div className="admin-system-status-card">
                   <h3>
                     <Server size={20} className="text-accent" />
-                    <span>Trạng thái máy chủ & Cơ sở dữ liệu</span>
+                    <span>Trạng thái máy chủ &amp; Cơ sở dữ liệu</span>
                   </h3>
                   <div className="status-items-grid">
                     <div className="status-item">
-                      <span className="status-label">Database:</span>
+                      <span className="status-label">Database</span>
                       <span className="status-badge connected">
-                        <CheckCircle size={14} /> MongoDB Connected (Port 27017)
+                        <CheckCircle size={14} />
+                        <span>MongoDB Connected (Port 27017)</span>
                       </span>
                     </div>
                     <div className="status-item">
-                      <span className="status-label">Backend:</span>
+                      <span className="status-label">Backend</span>
                       <span className="status-badge running">
-                        <CheckCircle size={14} /> Express 5 + 100% TypeScript
+                        <CheckCircle size={14} />
+                        <span>Express 5 + 100% TypeScript</span>
                       </span>
                     </div>
                     <div className="status-item">
-                      <span className="status-label">Authentication:</span>
+                      <span className="status-label">Authentication</span>
                       <span className="status-badge secured">
-                        <CheckCircle size={14} /> JWT 256-bit + Bcrypt Hash
+                        <CheckCircle size={14} />
+                        <span>JWT 256-bit + Bcrypt Hash</span>
                       </span>
                     </div>
                   </div>
@@ -397,14 +437,18 @@ const AdminPage: React.FC = () => {
               </div>
             )}
 
-            {/* 2. TAB QUẢN LÝ SẢN PHẨM (PC & LAPTOP) */}
+            {/* 2. TAB PRODUCTS */}
             {activeTab === 'products' && (
               <div className="admin-tab-panel">
                 <div className="admin-toolbar">
                   <div className="admin-search-box">
+                    <label htmlFor="admin-product-search" className="sr-only">
+                      Tìm kiếm sản phẩm
+                    </label>
                     <Search size={16} />
                     <input
-                      type="text"
+                      id="admin-product-search"
+                      type="search"
                       placeholder="Tìm theo tên máy, hãng..."
                       value={productSearch}
                       onChange={(e) => {
@@ -415,8 +459,9 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="admin-filter-group">
-                    <span>Loại:</span>
+                    <label htmlFor="admin-cat-filter">Loại:</label>
                     <select
+                      id="admin-cat-filter"
                       value={filterCategory}
                       onChange={(e) => {
                         setFilterCategory(e.target.value);
@@ -446,20 +491,20 @@ const AdminPage: React.FC = () => {
                     <table className="admin-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '70px' }}>Ảnh</th>
+                          <th className="col-thumb">Ảnh</th>
                           <th>Tên sản phẩm</th>
                           <th>Danh mục</th>
                           <th>Hãng</th>
                           <th>Giá bán</th>
                           <th>Cấu hình tóm tắt</th>
-                          <th style={{ width: '80px', textAlign: 'center' }}>Xóa</th>
+                          <th className="col-action">Xóa</th>
                         </tr>
                       </thead>
                       <tbody>
                         {paginatedProducts.map((item) => (
-                          <tr key={item.id || (item as any)._id}>
+                          <tr key={item.id || item._id}>
                             <td>
-                              <img src={item.image} alt={item.name} className="admin-thumb-img" />
+                              <img src={item.image} alt={item.name} className="admin-thumb-img" loading="lazy" />
                             </td>
                             <td>
                               <div className="admin-product-cell-name">
@@ -484,10 +529,12 @@ const AdminPage: React.FC = () => {
                                 {item.specs?.gpu && <span>VGA: {item.specs.gpu}</span>}
                               </div>
                             </td>
-                            <td style={{ textAlign: 'center' }}>
+                            <td className="cell-center">
                               <button
+                                type="button"
                                 onClick={() => handleDeleteProduct(item.id, item.name)}
                                 className="btn-delete-icon"
+                                aria-label={`Xóa sản phẩm ${item.name}`}
                                 title="Xóa vĩnh viễn khỏi MongoDB"
                               >
                                 <Trash2 size={16} />
@@ -500,39 +547,46 @@ const AdminPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Phân trang */}
                 {totalProductPages > 1 && (
                   <div className="admin-pagination-bar">
                     <button
+                      type="button"
                       disabled={productPage === 1}
                       onClick={() => setProductPage((p) => Math.max(1, p - 1))}
                       className="pagination-btn"
                     >
-                      <ChevronLeft size={16} /> Trước
+                      <ChevronLeft size={16} />
+                      <span>Trước</span>
                     </button>
                     <span className="pagination-info">
-                      Trang <strong>{productPage}</strong> trên {totalProductPages}
+                      Trang <strong>{productPage}</strong> / {totalProductPages}
                     </span>
                     <button
+                      type="button"
                       disabled={productPage === totalProductPages}
                       onClick={() => setProductPage((p) => Math.min(totalProductPages, p + 1))}
                       className="pagination-btn"
                     >
-                      Sau <ChevronRight size={16} />
+                      <span>Sau</span>
+                      <ChevronRight size={16} />
                     </button>
                   </div>
                 )}
               </div>
             )}
 
-            {/* 3. TAB QUẢN LÝ KHO LINH KIỆN PC BUILDER */}
+            {/* 3. TAB COMPONENTS */}
             {activeTab === 'components' && (
               <div className="admin-tab-panel">
                 <div className="admin-toolbar">
                   <div className="admin-search-box">
+                    <label htmlFor="admin-comp-search" className="sr-only">
+                      Tìm kiếm linh kiện
+                    </label>
                     <Search size={16} />
                     <input
-                      type="text"
+                      id="admin-comp-search"
+                      type="search"
                       placeholder="Tìm linh kiện theo tên, chip, card, hãng..."
                       value={componentSearch}
                       onChange={(e) => {
@@ -543,8 +597,9 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="admin-filter-group">
-                    <span>Nhóm:</span>
+                    <label htmlFor="admin-comp-type">Nhóm:</label>
                     <select
+                      id="admin-comp-type"
                       value={componentTypeFilter}
                       onChange={(e) => {
                         setComponentTypeFilter(e.target.value);
@@ -562,7 +617,7 @@ const AdminPage: React.FC = () => {
                       <option value="case">Case (Vỏ máy)</option>
                       <option value="cooler">Tản nhiệt (Cooler)</option>
                       <option value="monitor">Màn hình</option>
-                      <option value="gear">Chuột & Bàn phím</option>
+                      <option value="gear">Chuột &amp; Bàn phím</option>
                     </select>
                   </div>
 
@@ -582,26 +637,26 @@ const AdminPage: React.FC = () => {
                     <table className="admin-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '70px' }}>Ảnh</th>
+                          <th className="col-thumb">Ảnh</th>
                           <th>Tên linh kiện</th>
                           <th>Nhóm</th>
                           <th>Hãng</th>
                           <th>Giá bán lẻ</th>
-                          <th style={{ textAlign: 'center' }}>Mã linh kiện</th>
+                          <th className="cell-center">Mã linh kiện</th>
                         </tr>
                       </thead>
                       <tbody>
                         {paginatedComponents.map((comp) => (
-                          <tr key={comp.id || (comp as any)._id}>
+                          <tr key={comp.id || comp._id}>
                             <td>
-                              <img src={comp.image} alt={comp.name} className="admin-thumb-img" />
+                              <img src={comp.image} alt={comp.name} className="admin-thumb-img" loading="lazy" />
                             </td>
                             <td>
                               <strong className="admin-comp-name">{comp.name}</strong>
                             </td>
                             <td>
                               <span className="category-tag pc">
-                                {((comp as any).type || 'Linh kiện').toUpperCase()}
+                                {(comp.type || 'Linh kiện').toUpperCase()}
                               </span>
                             </td>
                             <td>
@@ -610,7 +665,7 @@ const AdminPage: React.FC = () => {
                             <td>
                               <span className="admin-price-cell">{formatVND(comp.price)}</span>
                             </td>
-                            <td style={{ textAlign: 'center' }}>
+                            <td className="cell-center">
                               <span className="admin-product-id">{comp.id}</span>
                             </td>
                           </tr>
@@ -620,39 +675,46 @@ const AdminPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Phân trang linh kiện */}
                 {totalComponentPages > 1 && (
                   <div className="admin-pagination-bar">
                     <button
+                      type="button"
                       disabled={componentPage === 1}
                       onClick={() => setComponentPage((p) => Math.max(1, p - 1))}
                       className="pagination-btn"
                     >
-                      <ChevronLeft size={16} /> Trước
+                      <ChevronLeft size={16} />
+                      <span>Trước</span>
                     </button>
                     <span className="pagination-info">
-                      Trang <strong>{componentPage}</strong> trên {totalComponentPages}
+                      Trang <strong>{componentPage}</strong> / {totalComponentPages}
                     </span>
                     <button
+                      type="button"
                       disabled={componentPage === totalComponentPages}
                       onClick={() => setComponentPage((p) => Math.min(totalComponentPages, p + 1))}
                       className="pagination-btn"
                     >
-                      Sau <ChevronRight size={16} />
+                      <span>Sau</span>
+                      <ChevronRight size={16} />
                     </button>
                   </div>
                 )}
               </div>
             )}
 
-            {/* 4. TAB QUẢN LÝ NGƯỜI DÙNG */}
+            {/* 4. TAB USERS */}
             {activeTab === 'users' && (
               <div className="admin-tab-panel">
                 <div className="admin-toolbar">
                   <div className="admin-search-box">
+                    <label htmlFor="admin-user-search" className="sr-only">
+                      Tìm kiếm người dùng
+                    </label>
                     <Search size={16} />
                     <input
-                      type="text"
+                      id="admin-user-search"
+                      type="search"
                       placeholder="Tìm theo họ tên hoặc email thành viên..."
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
@@ -675,7 +737,7 @@ const AdminPage: React.FC = () => {
                           <th>Email</th>
                           <th>Vai trò (Role)</th>
                           <th>Ngày khởi tạo</th>
-                          <th style={{ textAlign: 'center' }}>Bảo mật</th>
+                          <th className="cell-center">Bảo mật</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -699,9 +761,10 @@ const AdminPage: React.FC = () => {
                                 {u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : 'Hệ thống'}
                               </span>
                             </td>
-                            <td style={{ textAlign: 'center' }}>
+                            <td className="cell-center">
                               <span className="tag-secured">
-                                <CheckCircle size={14} className="text-success" /> Bcrypt Hash
+                                <CheckCircle size={14} className="text-success" />
+                                <span>Bcrypt Hash</span>
                               </span>
                             </td>
                           </tr>
@@ -712,19 +775,30 @@ const AdminPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </main>
+          </div>
         </div>
 
-        {/* MODAL THÊM SẢN PHẨM MỚI */}
+        {/* MODAL ADD PRODUCT */}
         {isAddModalOpen && (
-          <div className="modal-backdrop" onClick={() => setIsAddModalOpen(false)}>
+          <div
+            className="modal-backdrop"
+            onClick={() => setIsAddModalOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Thêm sản phẩm mới"
+          >
             <div className="modal-container admin-modal" onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
                 <div className="modal-title-group">
                   <h3>Thêm Sản Phẩm Mới Vào MongoDB</h3>
-                  <span className="modal-subtitle">Ghi dữ liệu trực tiếp vào database</span>
+                  <span className="modal-subtitle">Ghi dữ liệu trực tiếp vào cơ sở dữ liệu sản phẩm</span>
                 </div>
-                <button onClick={() => setIsAddModalOpen(false)} className="modal-close-btn">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="modal-close-btn"
+                  aria-label="Đóng cửa sổ"
+                >
                   <X size={20} />
                 </button>
               </div>
@@ -732,9 +806,13 @@ const AdminPage: React.FC = () => {
               <form onSubmit={handleCreateProductSubmit} className="admin-modal-form">
                 <div className="form-grid-2">
                   <div className="form-group">
-                    <label>Tên sản phẩm (*):</label>
+                    <label htmlFor="np-name" className="form-label">
+                      Tên sản phẩm <span className="req-star">*</span>
+                    </label>
                     <input
+                      id="np-name"
                       type="text"
+                      className="form-input"
                       value={newProduct.name}
                       onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
                       placeholder="VD: Bộ PC Đồ Họa Core Ultra 7 265K..."
@@ -743,9 +821,13 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label>Mã sản phẩm (Tự sinh nếu trống):</label>
+                    <label htmlFor="np-id" className="form-label">
+                      Mã sản phẩm (Tự sinh nếu để trống)
+                    </label>
                     <input
+                      id="np-id"
                       type="text"
+                      className="form-input"
                       value={newProduct.id}
                       onChange={(e) => setNewProduct({ ...newProduct, id: e.target.value })}
                       placeholder="VD: pc-custom-01"
@@ -755,20 +837,30 @@ const AdminPage: React.FC = () => {
 
                 <div className="form-grid-3">
                   <div className="form-group">
-                    <label>Danh mục:</label>
+                    <label htmlFor="np-category" className="form-label">
+                      Danh mục
+                    </label>
                     <select
+                      id="np-category"
+                      className="form-input"
                       value={newProduct.category}
-                      onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value as 'pc' | 'laptop' })}
+                      onChange={(e) =>
+                        setNewProduct({ ...newProduct, category: e.target.value as 'pc' | 'laptop' })
+                      }
                     >
-                      <option value="pc">PC Gaming & AI</option>
+                      <option value="pc">PC Gaming &amp; AI</option>
                       <option value="laptop">Laptop Gaming</option>
                     </select>
                   </div>
 
                   <div className="form-group">
-                    <label>Hãng sản xuất:</label>
+                    <label htmlFor="np-brand" className="form-label">
+                      Hãng sản xuất
+                    </label>
                     <input
+                      id="np-brand"
                       type="text"
+                      className="form-input"
                       value={newProduct.brand}
                       onChange={(e) => setNewProduct({ ...newProduct, brand: e.target.value })}
                       placeholder="ASUS, MSI, LightningPC..."
@@ -777,9 +869,13 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label>Huy hiệu Badge:</label>
+                    <label htmlFor="np-badge" className="form-label">
+                      Huy hiệu Badge
+                    </label>
                     <input
+                      id="np-badge"
                       type="text"
+                      className="form-input"
                       value={newProduct.badge}
                       onChange={(e) => setNewProduct({ ...newProduct, badge: e.target.value })}
                       placeholder="HOT, SALE, MỚI VỀ"
@@ -789,9 +885,13 @@ const AdminPage: React.FC = () => {
 
                 <div className="form-grid-2">
                   <div className="form-group">
-                    <label>Giá bán khuyến mãi (VNĐ) (*):</label>
+                    <label htmlFor="np-price" className="form-label">
+                      Giá bán khuyến mãi (VNĐ) <span className="req-star">*</span>
+                    </label>
                     <input
+                      id="np-price"
                       type="number"
+                      className="form-input"
                       value={newProduct.price}
                       onChange={(e) => setNewProduct({ ...newProduct, price: Number(e.target.value) })}
                       min="1000000"
@@ -801,11 +901,17 @@ const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label>Giá gốc niêm yết (VNĐ):</label>
+                    <label htmlFor="np-orig-price" className="form-label">
+                      Giá gốc niêm yết (VNĐ)
+                    </label>
                     <input
+                      id="np-orig-price"
                       type="number"
+                      className="form-input"
                       value={newProduct.originalPrice}
-                      onChange={(e) => setNewProduct({ ...newProduct, originalPrice: Number(e.target.value) })}
+                      onChange={(e) =>
+                        setNewProduct({ ...newProduct, originalPrice: Number(e.target.value) })
+                      }
                       min="1000000"
                       step="100000"
                     />
@@ -813,9 +919,13 @@ const AdminPage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>URL Hình ảnh đại diện:</label>
+                  <label htmlFor="np-image" className="form-label">
+                    URL Hình ảnh đại diện <span className="req-star">*</span>
+                  </label>
                   <input
-                    type="text"
+                    id="np-image"
+                    type="url"
+                    className="form-input"
                     value={newProduct.image}
                     onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
                     placeholder="https://..."
@@ -823,47 +933,63 @@ const AdminPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="form-specs-fieldset">
-                  <span className="specs-legend">Thông số kỹ thuật:</span>
+                <fieldset className="form-specs-fieldset">
+                  <legend className="specs-legend">Thông số kỹ thuật</legend>
                   <div className="form-grid-2">
                     <div className="form-group">
-                      <label>CPU:</label>
+                      <label htmlFor="np-cpu" className="form-label">
+                        CPU
+                      </label>
                       <input
+                        id="np-cpu"
                         type="text"
+                        className="form-input"
                         value={newProduct.cpu}
                         onChange={(e) => setNewProduct({ ...newProduct, cpu: e.target.value })}
-                        placeholder="Intel Core Ultra 7 265K hoặc Ryzen 7 7800X3D"
+                        placeholder="Intel Core Ultra 7 265K / Ryzen 7 7800X3D"
                       />
                     </div>
                     <div className="form-group">
-                      <label>VGA (Card đồ họa):</label>
+                      <label htmlFor="np-gpu" className="form-label">
+                        VGA (Card đồ họa)
+                      </label>
                       <input
+                        id="np-gpu"
                         type="text"
+                        className="form-input"
                         value={newProduct.gpu}
                         onChange={(e) => setNewProduct({ ...newProduct, gpu: e.target.value })}
                         placeholder="NVIDIA GeForce RTX 4070 SUPER 12GB"
                       />
                     </div>
                     <div className="form-group">
-                      <label>RAM:</label>
+                      <label htmlFor="np-ram" className="form-label">
+                        RAM
+                      </label>
                       <input
+                        id="np-ram"
                         type="text"
+                        className="form-input"
                         value={newProduct.ram}
                         onChange={(e) => setNewProduct({ ...newProduct, ram: e.target.value })}
                         placeholder="32GB DDR5 6000MHz"
                       />
                     </div>
                     <div className="form-group">
-                      <label>Ổ cứng lưu trữ:</label>
+                      <label htmlFor="np-storage" className="form-label">
+                        Ổ cứng lưu trữ
+                      </label>
                       <input
+                        id="np-storage"
                         type="text"
+                        className="form-input"
                         value={newProduct.storage}
                         onChange={(e) => setNewProduct({ ...newProduct, storage: e.target.value })}
                         placeholder="1TB PCIe Gen4 NVMe SSD"
                       />
                     </div>
                   </div>
-                </div>
+                </fieldset>
 
                 <div className="modal-footer-btns">
                   <button

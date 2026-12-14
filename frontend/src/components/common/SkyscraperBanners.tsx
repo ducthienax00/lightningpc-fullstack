@@ -1,17 +1,17 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Zap } from 'lucide-react';
 
 const SkyscraperBanners: React.FC = () => {
   const location = useLocation();
 
-  // Ẩn 2 banner quảng cáo khi đang ở trang Quản trị Admin
   if (location.pathname.startsWith('/admin')) {
     return null;
   }
+
   return (
     <div className="skyscraper-ads-container">
-      {/* 1. BANNER DỌC BÊN TRÁI (LEFT SKYSCRAPER) */}
+      {/* 1. LEFT SKYSCRAPER */}
       <aside className="skyscraper-banner banner-left" aria-label="Quảng cáo Laptop">
         <Link to="/laptop" className="skyscraper-link">
           <div className="skyscraper-header">
@@ -30,6 +30,7 @@ const SkyscraperBanners: React.FC = () => {
               src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=300"
               alt="Laptop Gaming Back to School"
               className="sky-img"
+              loading="lazy"
             />
           </div>
 
@@ -40,11 +41,14 @@ const SkyscraperBanners: React.FC = () => {
         </Link>
       </aside>
 
-      {/* 2. BANNER DỌC BÊN PHẢI (RIGHT SKYSCRAPER) */}
+      {/* 2. RIGHT SKYSCRAPER */}
       <aside className="skyscraper-banner banner-right" aria-label="Quảng cáo Mini PC">
-        <Link to="/pc" className="skyscraper-link">
+        <Link to="/pc?search=mini" className="skyscraper-link">
           <div className="skyscraper-header right-theme">
-            <span className="sky-tag yellow">⚡ MINI PC & AI</span>
+            <span className="sky-tag yellow">
+              <Zap size={12} />
+              <span>MINI PC &amp; AI</span>
+            </span>
             <h4>NHỎ GỌN</h4>
             <span className="sky-sub">TIỆN LỢI ĐỈNH CAO</span>
           </div>
@@ -59,6 +63,7 @@ const SkyscraperBanners: React.FC = () => {
               src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=300"
               alt="Mini PC Gaming"
               className="sky-img"
+              loading="lazy"
             />
           </div>
 

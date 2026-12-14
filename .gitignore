@@ -10,6 +10,12 @@ build/
 .env.local
 .env.*.local
 
+# Local AI skills & scratch artifacts
+.agent/
+design-system/
+__pycache__/
+*.py[cod]
+
 # Logs
 *.log
 npm-debug.log*

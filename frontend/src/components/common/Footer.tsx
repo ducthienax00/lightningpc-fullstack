@@ -1,16 +1,15 @@
 import React from 'react';
-import { Shield, Truck, RefreshCw, Cpu, Code2, Mail, MapPin, Phone } from 'lucide-react';
+import { Shield, Truck, RefreshCw, Cpu, Code2, Mail, MapPin, Phone, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer: React.FC = () => {
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
     <footer className="site-footer">
       {/* Policy highlights */}
       <div className="footer-policies">
         <div className="container footer-policies-grid">
           <div className="policy-card">
-            <div className="policy-icon-wrapper">
+            <div className="policy-icon-wrapper" aria-hidden="true">
               <Truck size={24} />
             </div>
             <div>
@@ -20,7 +19,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div className="policy-card">
-            <div className="policy-icon-wrapper">
+            <div className="policy-icon-wrapper" aria-hidden="true">
               <RefreshCw size={24} />
             </div>
             <div>
@@ -30,17 +29,17 @@ const Footer: React.FC = () => {
           </div>
 
           <div className="policy-card">
-            <div className="policy-icon-wrapper">
+            <div className="policy-icon-wrapper" aria-hidden="true">
               <Shield size={24} />
             </div>
             <div>
               <h4>Bảo hành chính hãng</h4>
-              <p>Cam kết 100% linh kiện chính hãng, bảo hành tận nhà tại HN & HCM</p>
+              <p>Cam kết 100% linh kiện chính hãng, bảo hành tận nhà tại HN &amp; HCM</p>
             </div>
           </div>
 
           <div className="policy-card">
-            <div className="policy-icon-wrapper">
+            <div className="policy-icon-wrapper" aria-hidden="true">
               <Cpu size={24} />
             </div>
             <div>
@@ -56,12 +55,14 @@ const Footer: React.FC = () => {
         <div className="container footer-grid">
           {/* Column 1: Brand & Author */}
           <div className="footer-col brand-col">
-            <div className="footer-logo">
-              <span className="logo-badge">⚡</span>
+            <Link to="/" className="footer-logo">
+              <span className="logo-badge" aria-hidden="true">
+                <Zap size={18} strokeWidth={2.5} />
+              </span>
               <span className="logo-title">Lightning PC</span>
-            </div>
+            </Link>
             <p className="footer-desc">
-              Hệ thống bán lẻ máy tính Gaming, Laptop cao cấp & Công cụ xây dựng cấu hình PC chuyên nghiệp phong cách GearVN, HACOM.
+              Hệ thống bán lẻ máy tính Gaming, Laptop Workstation cao cấp &amp; Công cụ xây dựng cấu hình PC chuyên nghiệp.
             </p>
             <div className="author-badge">
               <strong>Lập trình viên:</strong> Hoàng Đức Thiện
@@ -72,23 +73,23 @@ const Footer: React.FC = () => {
           <div className="footer-col">
             <h4 className="footer-heading">Danh mục sản phẩm</h4>
             <ul className="footer-links">
-              <li><Link to="/pc">PC Gaming & Esports</Link></li>
-              <li><Link to="/pc">PC Đồ Họa - Render 3D</Link></li>
+              <li><Link to="/pc?search=gaming">PC Gaming &amp; Esports</Link></li>
+              <li><Link to="/pc?search=đồ+họa">PC Đồ Họa — Render 3D</Link></li>
               <li><Link to="/laptop">Laptop Gaming RTX 40 Series</Link></li>
-              <li><Link to="/laptop">Laptop Văn Phòng Mỏng Nhẹ</Link></li>
-              <li><Link to="/builder">Công cụ Tự Xây Dựng PC</Link></li>
+              <li><Link to="/components">Kho Linh Kiện &amp; Màn Hình</Link></li>
+              <li><Link to="/builder">Công Cụ Tự Xây Dựng PC</Link></li>
             </ul>
           </div>
 
           {/* Column 3: Customer Service */}
           <div className="footer-col">
-            <h4 className="footer-heading">Chính sách & Hỗ trợ</h4>
+            <h4 className="footer-heading">Dịch vụ &amp; Tiện ích</h4>
             <ul className="footer-links">
-              <li><a href="#guide">Hướng dẫn xây dựng cấu hình PC</a></li>
-              <li><a href="#payment">Hình thức thanh toán & Trả góp</a></li>
-              <li><a href="#warranty">Chính sách bảo hành & Đổi trả</a></li>
-              <li><a href="#shipping">Chính sách vận chuyển & Giao nhận</a></li>
-              <li><a href="#terms">Điều khoản dịch vụ</a></li>
+              <li><Link to="/builder">Tư vấn &amp; Kiểm tra tương thích PC</Link></li>
+              <li><Link to="/cart">Giỏ hàng &amp; Xuất báo giá Excel / In</Link></li>
+              <li><Link to="/components?type=vga">Bảng giá Card đồ họa (VGA)</Link></li>
+              <li><Link to="/components?type=monitor">Màn hình Gaming &amp; Đồ họa chuẩn màu</Link></li>
+              <li><Link to="/login">Tài khoản thành viên &amp; Bảo hành</Link></li>
             </ul>
           </div>
 
@@ -98,11 +99,11 @@ const Footer: React.FC = () => {
             <ul className="footer-contact">
               <li>
                 <MapPin size={16} />
-                <span>Showroom: Cầu Giấy, Hà Nội & Quận 10, TP. Hồ Chí Minh</span>
+                <span>Showroom: Cầu Giấy, Hà Nội &amp; Quận 10, TP. Hồ Chí Minh</span>
               </li>
               <li>
                 <Phone size={16} />
-                <span>Tư vấn mua hàng: 1900 8888 (8h00 - 21h30)</span>
+                <span>Tư vấn mua hàng: 1900 8888 (08:00 — 21:30)</span>
               </li>
               <li>
                 <Mail size={16} />
@@ -122,7 +123,7 @@ const Footer: React.FC = () => {
         <div className="container footer-bottom-inner">
           <p>© {new Date().getFullYear()} Lightning PC Platform. Bản quyền thuộc về Hoàng Đức Thiện.</p>
           <div className="footer-tech-stack">
-            <span>Powered by React 19 + TypeScript & Node.js Express</span>
+            <span>React 19 • TypeScript • Express 5 • MongoDB</span>
           </div>
         </div>
       </div>

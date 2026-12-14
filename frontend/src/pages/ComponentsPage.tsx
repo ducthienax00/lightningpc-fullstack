@@ -10,17 +10,14 @@ import {
   Zap,
   Box,
   Fan,
-  Server,
-  Filter,
   Search,
   ShoppingCart,
   Wrench,
   Sparkles,
-  ArrowUpDown,
-  CheckCircle2,
   Headphones,
   Wifi,
-  FileCode
+  FileCode,
+  RotateCcw
 } from 'lucide-react';
 import builderService from '../services/builderService';
 import { formatVND } from '../lib/formatters';
@@ -31,26 +28,27 @@ import { useBuilder } from '../hooks/useBuilder';
 interface ComponentCategoryDef {
   key: string;
   label: string;
-  icon: React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
-  color: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
 }
 
 const CATEGORIES: ComponentCategoryDef[] = [
-  { key: 'all', label: 'Tất Cả Linh Kiện', icon: Sparkles, color: '#00d2ff' },
-  { key: 'vga', label: 'Card Màn Hình (VGA)', icon: Tv, color: '#ff3366' },
-  { key: 'monitor', label: 'Màn Hình Máy Tính', icon: Monitor, color: '#00b4d8' },
-  { key: 'gear', label: 'Chuột & Bàn Phím', icon: Keyboard, color: '#ec4899' },
-  { key: 'accessories', label: 'Tai Nghe & Âm Thanh', icon: Headphones, color: '#f43f5e' },
-  { key: 'cpu', label: 'Bộ Vi Xử Lý (CPU)', icon: Cpu, color: '#0084ff' },
-  { key: 'mainboard', label: 'Bo Mạch Chủ (Main)', icon: Layers, color: '#9d4edd' },
-  { key: 'ram', label: 'Bộ Nhớ Trong (RAM)', icon: HardDrive, color: '#ff6b35' },
-  { key: 'case', label: 'Vỏ Case Máy Tính', icon: Box, color: '#10b981' },
-  { key: 'cooler', label: 'Tản Nhiệt (Cooler)', icon: Fan, color: '#06b6d4' },
-  { key: 'storage', label: 'Ổ Cứng (SSD / HDD)', icon: HardDrive, color: '#8b5cf6' },
-  { key: 'psu', label: 'Nguồn Máy Tính (PSU)', icon: Zap, color: '#f59e0b' },
-  { key: 'network', label: 'Thiết Bị Mạng', icon: Wifi, color: '#06b6d4' },
-  { key: 'software', label: 'Phần Mềm Bản Quyền', icon: FileCode, color: '#8b5cf6' }
+  { key: 'all', label: 'Tất Cả Linh Kiện', icon: Sparkles },
+  { key: 'vga', label: 'Card Màn Hình (VGA)', icon: Tv },
+  { key: 'monitor', label: 'Màn Hình Máy Tính', icon: Monitor },
+  { key: 'gear', label: 'Chuột & Bàn Phím', icon: Keyboard },
+  { key: 'accessories', label: 'Tai Nghe & Âm Thanh', icon: Headphones },
+  { key: 'cpu', label: 'Bộ Vi Xử Lý (CPU)', icon: Cpu },
+  { key: 'mainboard', label: 'Bo Mạch Chủ (Main)', icon: Layers },
+  { key: 'ram', label: 'Bộ Nhớ Trong (RAM)', icon: HardDrive },
+  { key: 'case', label: 'Vỏ Case Máy Tính', icon: Box },
+  { key: 'cooler', label: 'Tản Nhiệt (Cooler)', icon: Fan },
+  { key: 'storage', label: 'Ổ Cứng (SSD / HDD)', icon: HardDrive },
+  { key: 'psu', label: 'Nguồn Máy Tính (PSU)', icon: Zap },
+  { key: 'network', label: 'Thiết Bị Mạng', icon: Wifi },
+  { key: 'software', label: 'Phần Mềm Bản Quyền', icon: FileCode }
 ];
+
+type ComponentWithMeta = ComponentItem & { type?: string };
 
 const ComponentsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,18 +56,16 @@ const ComponentsPage: React.FC = () => {
   const { addToCart, setIsCartOpen } = useCart();
   const { selectComponent } = useBuilder();
 
-  // Đọc category, search và brand từ URL query params
   const activeType = searchParams.get('type') || 'all';
   const initialSearch = searchParams.get('search') || '';
   const initialBrand = searchParams.get('brand') || 'all';
 
-  const [components, setComponents] = useState<ComponentItem[]>([]);
+  const [components, setComponents] = useState<ComponentWithMeta[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc'>('default');
 
-  // Đồng bộ với URL parameters khi người dùng click vào menu điều hướng
   useEffect(() => {
     const s = searchParams.get('search');
     setSearchQuery(s !== null ? s : '');
@@ -78,7 +74,6 @@ const ComponentsPage: React.FC = () => {
     setSelectedBrand(b !== null ? b : 'all');
   }, [searchParams]);
 
-  // Gọi API lấy linh kiện
   useEffect(() => {
     const fetchComponents = async () => {
       try {
@@ -86,13 +81,15 @@ const ComponentsPage: React.FC = () => {
         if (activeType === 'all') {
           const res = await builderService.getAllComponents();
           if (res?.data && typeof res.data === 'object') {
-            let combined: ComponentItem[] = [];
+            let combined: ComponentWithMeta[] = [];
             if (Array.isArray(res.data)) {
               combined = res.data;
             } else {
-              Object.values(res.data).forEach((arr: any) => {
+              Object.entries(res.data as Record<string, unknown>).forEach(([groupKey, arr]) => {
                 if (Array.isArray(arr)) {
-                  combined = combined.concat(arr);
+                  arr.forEach((item: ComponentWithMeta) => {
+                    combined.push({ ...item, type: item.type || groupKey });
+                  });
                 }
               });
             }
@@ -112,7 +109,6 @@ const ComponentsPage: React.FC = () => {
     fetchComponents();
   }, [activeType]);
 
-  // Danh sách hãng có sẵn trong nhóm hiện tại
   const availableBrands = useMemo(() => {
     const brandsSet = new Set<string>();
     components.forEach((item) => {
@@ -121,11 +117,9 @@ const ComponentsPage: React.FC = () => {
     return Array.from(brandsSet).sort();
   }, [components]);
 
-  // Lọc và sắp xếp linh kiện
   const filteredComponents = useMemo(() => {
     let result = [...components];
 
-    // Lọc theo search
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(
@@ -135,14 +129,12 @@ const ComponentsPage: React.FC = () => {
       );
     }
 
-    // Lọc theo hãng
     if (selectedBrand !== 'all') {
       result = result.filter(
         (c) => c.brand && c.brand.toLowerCase() === selectedBrand.toLowerCase()
       );
     }
 
-    // Sắp xếp theo giá
     if (sortBy === 'price-asc') {
       result.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-desc') {
@@ -152,7 +144,6 @@ const ComponentsPage: React.FC = () => {
     return result;
   }, [components, searchQuery, selectedBrand, sortBy]);
 
-  // Handler chuyển tab category
   const handleSelectCategory = (typeKey: string) => {
     setSelectedBrand('all');
     setSearchQuery('');
@@ -163,26 +154,35 @@ const ComponentsPage: React.FC = () => {
     }
   };
 
-  // Handler mua lẻ thêm vào giỏ hàng
-  const handleAddToCart = (item: ComponentItem, e: React.MouseEvent) => {
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setSelectedBrand('all');
+    setSortBy('default');
+    if (activeType === 'all') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ type: activeType });
+    }
+  };
+
+  const handleAddToCart = (item: ComponentWithMeta, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart({
-      id: item.id || (item as any)._id,
+      id: item.id || item._id || item.name,
       name: item.name,
       price: item.price,
       image: item.image,
-      category: (item as any).type || activeType,
+      category: item.type || activeType,
       brand: item.brand
     });
     setIsCartOpen(true);
   };
 
-  // Handler gửi linh kiện vào PC Builder
-  const handleAddToBuilder = (item: ComponentItem, e: React.MouseEvent) => {
+  const handleAddToBuilder = (item: ComponentWithMeta, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const slotKey = (item as any).type || (activeType !== 'all' ? activeType : 'cpu');
+    const slotKey = item.type || (activeType !== 'all' ? activeType : 'cpu');
     selectComponent(slotKey, item);
     navigate('/builder');
   };
@@ -197,7 +197,8 @@ const ComponentsPage: React.FC = () => {
         <div className="components-header-banner">
           <div className="components-header-left">
             <span className="badge-tech">
-              <ActiveIcon size={16} /> KHO LINH KIỆN & MÀN HÌNH CHÍNH HÃNG
+              <ActiveIcon size={16} />
+              <span>KHO LINH KIỆN &amp; MÀN HÌNH CHÍNH HÃNG</span>
             </span>
             <h1>{activeCategoryDef.label.toUpperCase()}</h1>
             <p>
@@ -207,7 +208,7 @@ const ComponentsPage: React.FC = () => {
           </div>
           <div className="components-header-right">
             <Link to="/builder" className="btn-builder-shortcut-card">
-              <Wrench size={20} className="text-warning" />
+              <Wrench size={22} className="text-accent" />
               <div>
                 <strong>Tự Xây Dựng Cấu Hình PC</strong>
                 <span>Kiểm tra tương thích 11 linh kiện</span>
@@ -216,33 +217,37 @@ const ComponentsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Thanh cuộn chọn nhóm Category linh kiện */}
-        <div className="category-tabs-scroll">
+        {/* 2. Category Tabs */}
+        <div className="category-tabs-scroll" role="tablist" aria-label="Nhóm linh kiện">
           {CATEGORIES.map((cat) => {
             const IconC = cat.icon;
             const isActive = activeType === cat.key;
             return (
               <button
                 key={cat.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => handleSelectCategory(cat.key)}
                 className={`cat-tab-btn ${isActive ? 'active' : ''}`}
-                style={{
-                  borderColor: isActive ? cat.color : undefined
-                }}
               >
-                <IconC size={16} style={{ color: isActive ? cat.color : undefined }} />
+                <IconC size={16} />
                 <span>{cat.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* 3. Thanh tìm kiếm và bộ lọc */}
+        {/* 3. Search & Filter Toolbar */}
         <div className="components-toolbar">
           <div className="toolbar-search">
+            <label htmlFor="comp-search-input" className="sr-only">
+              Tìm kiếm linh kiện
+            </label>
             <Search size={18} className="search-icon" />
             <input
-              type="text"
+              id="comp-search-input"
+              type="search"
               placeholder={`Tìm ${activeCategoryDef.label.toLowerCase()} theo tên, mã chip, card...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -250,11 +255,13 @@ const ComponentsPage: React.FC = () => {
           </div>
 
           <div className="toolbar-filters">
-            {/* Filter Brand */}
             {availableBrands.length > 0 && (
               <div className="filter-select-wrapper">
-                <span className="filter-label">Hãng:</span>
+                <label htmlFor="comp-brand-select" className="filter-label">
+                  Hãng:
+                </label>
                 <select
+                  id="comp-brand-select"
                   value={selectedBrand}
                   onChange={(e) => setSelectedBrand(e.target.value)}
                   className="filter-select"
@@ -272,12 +279,14 @@ const ComponentsPage: React.FC = () => {
               </div>
             )}
 
-            {/* Sort Price */}
             <div className="filter-select-wrapper">
-              <span className="filter-label">Sắp xếp:</span>
+              <label htmlFor="comp-sort-select" className="filter-label">
+                Sắp xếp:
+              </label>
               <select
+                id="comp-sort-select"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'default' | 'price-asc' | 'price-desc')}
                 className="filter-select"
               >
                 <option value="default">Mặc định</option>
@@ -285,10 +294,20 @@ const ComponentsPage: React.FC = () => {
                 <option value="price-desc">Giá giảm dần</option>
               </select>
             </div>
+
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="btn-reset-filter"
+              title="Đặt lại bộ lọc"
+            >
+              <RotateCcw size={15} />
+              <span>Làm mới</span>
+            </button>
           </div>
         </div>
 
-        {/* 4. Grid hiển thị sản phẩm linh kiện */}
+        {/* 4. Components Grid */}
         <div className="components-content-area">
           <div className="results-count-bar">
             <span>
@@ -302,24 +321,23 @@ const ComponentsPage: React.FC = () => {
             </div>
           ) : filteredComponents.length === 0 ? (
             <div className="empty-components-box coming-soon-box">
-              <Sparkles size={52} className="text-accent" />
+              <Sparkles size={48} className="text-accent" />
               <h3>
                 {activeType === 'network' || activeType === 'software'
                   ? `Sản phẩm ${activeCategoryDef.label} sẽ sớm có mặt trên gian hàng!`
                   : searchQuery
-                  ? `Sản phẩm "${searchQuery}" sẽ sớm có mặt trên gian hàng!`
+                  ? `Không tìm thấy sản phẩm "${searchQuery}"!`
                   : selectedBrand !== 'all'
                   ? `Sản phẩm thương hiệu ${selectedBrand} sẽ sớm có mặt trên gian hàng!`
                   : `Sản phẩm ${activeCategoryDef.label} sẽ sớm có mặt trên gian hàng!`}
               </h3>
               <p>
-                Lightning PC đang chuẩn bị nhập khẩu và kiểm định chất lượng các dòng sản phẩm chính hãng mới nhất.
-                Quý khách vui lòng liên hệ Hotline <strong>1900 8888</strong> để được tư vấn và đặt trước với ưu đãi tốt nhất!
+                Quý khách vui lòng thử từ khóa khác hoặc liên hệ Hotline <strong>1900 8888</strong> để được tư vấn và đặt trước với ưu đãi tốt nhất!
               </p>
               <button
+                type="button"
                 onClick={() => {
-                  setSearchQuery('');
-                  setSelectedBrand('all');
+                  handleResetFilters();
                   if (activeType === 'network' || activeType === 'software') {
                     handleSelectCategory('all');
                   }
@@ -332,20 +350,16 @@ const ComponentsPage: React.FC = () => {
           ) : (
             <div className="components-grid">
               {filteredComponents.map((item) => {
-                const itemType = (item as any).type || activeType;
+                const itemType = item.type || activeType;
                 return (
-                  <div key={item.id || (item as any)._id} className="component-card">
-                    {/* Ảnh linh kiện */}
+                  <div key={item.id || item._id} className="component-card">
                     <div className="comp-card-thumb">
                       <img src={item.image} alt={item.name} loading="lazy" />
                       <span className="comp-brand-badge">{item.brand}</span>
                     </div>
 
-                    {/* Thông tin */}
                     <div className="comp-card-body">
-                      <span className="comp-type-tag">
-                        {itemType.toUpperCase()}
-                      </span>
+                      <span className="comp-type-tag">{itemType.toUpperCase()}</span>
                       <h4 className="comp-card-name" title={item.name}>
                         {item.name}
                       </h4>
@@ -354,22 +368,23 @@ const ComponentsPage: React.FC = () => {
                         <span className="comp-price">{formatVND(item.price)}</span>
                       </div>
 
-                      {/* Nút hành động kép */}
                       <div className="comp-card-actions">
                         <button
+                          type="button"
                           onClick={(e) => handleAddToCart(item, e)}
                           className="btn-comp-cart"
-                          title="Mua lẻ - Thêm vào giỏ hàng"
+                          title="Mua lẻ — Thêm vào giỏ hàng"
                         >
-                          <ShoppingCart size={15} />
+                          <ShoppingCart size={14} />
                           <span>Thêm Giỏ</span>
                         </button>
                         <button
+                          type="button"
                           onClick={(e) => handleAddToBuilder(item, e)}
                           className="btn-comp-build"
-                          title="Lắp vào dàn PC mơ ước"
+                          title="Đưa vào cấu hình PC Builder"
                         >
-                          <Wrench size={15} />
+                          <Wrench size={14} />
                           <span>Lắp Vào PC</span>
                         </button>
                       </div>

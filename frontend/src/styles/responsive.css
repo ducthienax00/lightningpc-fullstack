@@ -1,34 +1,28 @@
 /* ==========================================================
-   ⚡ 12. RESPONSIVE DESIGN SYSTEM TOÀN DIỆN
-   Author: Hoàng Đức Thiện (Fullstack Developer)
-   Hỗ trợ: Foldable, Mobile, Tablet, Laptop, Desktop, UltraWide
+   12. RESPONSIVE DESIGN SYSTEM (360px — 1440px+)
+   LightningPC — UI/UX Pro Max
    ========================================================== */
 
-/* ----------------------------------------------------------
-   1. LAPTOPS & DESKTOPS VỪA & SMART DISPLAYS (1025px - 1440px)
-   ---------------------------------------------------------- */
+/* 1. LAPTOPS & DESKTOPS (<= 1440px) */
 @media (max-width: 1440px) {
   .container {
     max-width: 100%;
     padding: 0 20px;
   }
 
-  .horizontal-nav-list {
-    gap: 3px;
-  }
-
   .horiz-nav-link {
-    padding: 10px 8px;
+    padding: 10px 9px;
     font-size: 13px;
   }
 
   .btn-all-categories {
     padding: 10px 14px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .product-grid,
-  .products-grid {
+  .products-grid,
+  .components-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
   }
@@ -36,7 +30,8 @@
 
 @media (max-width: 1200px) {
   .products-grid,
-  .product-grid {
+  .product-grid,
+  .components-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
   }
@@ -46,22 +41,29 @@
     padding: 30px;
     gap: 24px;
   }
+
+  .admin-kpi-grid,
+  .status-items-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* ----------------------------------------------------------
-   2. TABLETS & FOLDABLES MỞ RỘNG (769px - 1024px)
-   ---------------------------------------------------------- */
+/* 2. TABLETS & COMPACT LAPTOPS (<= 1024px) */
 @media (max-width: 1024px) {
-  /* Ẩn navbar desktop cồng kềnh, chuyển sang Hamburger Drawer */
   .site-navbar {
     display: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 860;
   }
 
   .btn-mobile-hamburger {
     display: inline-flex;
   }
 
-  /* Header 2 Tầng Cực Kỳ Gọn Gàng */
   .header-main {
     padding: 12px 0;
   }
@@ -118,14 +120,14 @@
     width: 100%;
     max-width: 100%;
     flex: 0 0 100%;
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   /* Hero Banner Slide */
   .carousel-slide-content {
     grid-template-columns: 1fr;
-    padding: 24px 20px;
-    gap: 16px;
+    padding: 28px 44px 44px;
+    gap: 20px;
     text-align: center;
   }
 
@@ -133,12 +135,16 @@
     align-items: center;
   }
 
+  .carousel-vouchers-grid {
+    justify-content: center;
+  }
+
   .carousel-title {
-    font-size: 24px;
+    font-size: 25px;
   }
 
   .carousel-desc {
-    font-size: 13px;
+    font-size: 13.5px;
     max-width: 100%;
   }
 
@@ -154,15 +160,18 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  /* Product & Components Grid 3 Cột */
   .products-grid,
   .product-grid,
   .components-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 16px !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
 
-  /* Builder Table */
+  /* Builder Rows */
+  .builder-summary-sticky {
+    top: 120px;
+  }
+
   .builder-slot-row {
     flex-wrap: wrap;
     gap: 14px;
@@ -185,32 +194,48 @@
     margin-left: auto;
   }
 
-  .kpi-grid {
+  .modal-component-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Admin Layout stacks cleanly */
+  .admin-pro-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+  }
+
+  .admin-nav-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-nav-item {
+    width: auto;
+    flex: 1 1 200px;
   }
 
   .detail-main-layout {
     grid-template-columns: 1fr;
     gap: 24px;
-    padding: 20px;
+    padding: 22px;
   }
 
   .footer-policies-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 16px !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
 
   .footer-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 28px !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
   }
 }
 
-/* ----------------------------------------------------------
-   3. MOBILE TIÊU CHUẨN (<= 768px: iPhone, Pixel, Galaxy...)
-   ---------------------------------------------------------- */
+/* 3. STANDARD MOBILE (<= 768px) */
 @media (max-width: 768px) {
-  /* Kích hoạt Bottom Nav và tạo đệm lề đáy để không che nội dung */
   .mobile-bottom-nav {
     display: flex;
   }
@@ -219,7 +244,10 @@
     padding-bottom: 76px;
   }
 
-  /* Topbar tinh gọn */
+  .site-footer {
+    padding-bottom: 84px;
+  }
+
   .header-topbar {
     padding: 5px 0;
   }
@@ -231,6 +259,7 @@
   .topbar-right {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .user-profile-badge .user-name {
@@ -240,7 +269,6 @@
     white-space: nowrap;
   }
 
-  /* Header Main */
   .header-main {
     padding: 10px 0;
   }
@@ -256,7 +284,6 @@
   .logo-badge {
     width: 36px;
     height: 36px;
-    font-size: 19px;
   }
 
   .btn-mobile-hamburger {
@@ -270,9 +297,19 @@
   }
 
   .header-search-btn {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     right: 4px;
+  }
+
+  /* Carousel Mobile */
+  .carousel-slide-content {
+    padding: 22px 20px 44px;
+  }
+
+  .carousel-nav-btn {
+    width: 34px;
+    height: 34px;
   }
 
   /* Flash Sale Banner Mobile */
@@ -296,30 +333,29 @@
     font-size: 12px;
   }
 
-  /* Grid Sản Phẩm 2 Cột Chuẩn E-Commerce */
+  /* 2-Column Product Grid on Mobile */
   .products-grid,
   .product-grid,
   .components-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 
-  .product-card {
-    border-radius: var(--radius-sm);
-  }
-
-  .product-img-wrapper {
+  .product-img-wrapper,
+  .comp-card-thumb {
     height: 150px;
-    padding: 8px;
+    padding: 10px;
   }
 
-  .product-body {
-    padding: 10px 8px;
+  .product-body,
+  .comp-card-body {
+    padding: 12px 10px;
   }
 
-  .product-title {
+  .product-title,
+  .comp-card-name {
     font-size: 12.5px;
-    height: 34px;
+    min-height: 35px;
     line-height: 1.35;
     margin-bottom: 6px;
   }
@@ -328,7 +364,8 @@
     display: none;
   }
 
-  .product-current-price {
+  .product-current-price,
+  .comp-price {
     font-size: 14.5px;
   }
 
@@ -337,16 +374,21 @@
   }
 
   .btn-add-cart {
-    padding: 7px 8px;
-    font-size: 11.5px;
+    padding: 8px;
+    font-size: 12px;
     gap: 5px;
+  }
+
+  .comp-card-actions {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   /* Section Header */
   .section-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 16px;
   }
 
@@ -355,54 +397,65 @@
   }
 
   .section-subtitle {
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
-  /* Hero Sub-Promos */
   .hero-sub-promo-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .sub-promo-card {
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
 
   .sub-promo-thumb {
-    width: 90px;
-    height: 70px;
+    width: 92px;
+    height: 72px;
   }
 
-  /* Section Builder Teaser */
+  /* Page Headers */
+  .page-header-banner,
+  .components-header-banner,
+  .builder-header-banner {
+    padding: 20px 18px;
+  }
+
+  .page-header-banner h1,
+  .components-header-left h1,
+  .builder-header-banner h1 {
+    font-size: 20px;
+  }
+
+  .components-header-right,
+  .btn-builder-shortcut-card {
+    width: 100%;
+  }
+
   .builder-teaser-card {
-    padding: 20px 16px;
-    border-radius: var(--radius-md);
+    padding: 22px 18px;
   }
 
   .teaser-info h2 {
-    font-size: 19px;
-  }
-
-  .teaser-info p {
-    font-size: 12.5px;
+    font-size: 20px;
   }
 
   .tech-chip-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
   .chip {
-    padding: 10px;
+    padding: 11px 8px;
     font-size: 12px;
   }
 
-  /* Toolbar Bộ Lọc Trang Danh Mục */
+  /* Toolbars */
   .components-toolbar,
   .filter-toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
     padding: 12px;
   }
 
@@ -411,18 +464,22 @@
     min-width: 100%;
   }
 
-  .toolbar-filters {
-    justify-content: space-between;
+  .filter-group,
+  .filter-select-wrapper {
     width: 100%;
-    overflow-x: auto;
+    justify-content: space-between;
   }
 
-  /* Builder Mobile Rows */
+  .filter-select {
+    flex: 1;
+  }
+
+  /* Builder Mobile */
   .builder-summary-sticky {
+    position: static;
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
-    top: 60px;
     padding: 14px;
   }
 
@@ -431,15 +488,15 @@
     gap: 12px;
   }
 
-  .summary-actions {
+  .summary-actions,
+  .bottom-btn-group {
     flex-direction: column;
     width: 100%;
   }
 
-  .btn-reset-build,
-  .btn-add-build {
+  .summary-actions .btn,
+  .bottom-btn-group .btn {
     width: 100%;
-    justify-content: center;
   }
 
   .builder-slot-row {
@@ -453,19 +510,27 @@
     width: 100%;
   }
 
-  .slot-action-col {
-    margin-left: 0;
+  .slot-chosen-card {
+    flex-wrap: wrap;
   }
 
-  .btn-select-part,
+  .slot-chosen-price {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .slot-action-col {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .slot-action-col > .btn,
   .slot-action-btn-group {
     width: 100%;
   }
 
-  .btn-select-part,
-  .slot-action-btn-group button {
+  .slot-action-btn-group .btn {
     flex: 1;
-    justify-content: center;
   }
 
   .modal-component-grid {
@@ -474,7 +539,7 @@
 
   /* Detail Product Page */
   .detail-image-wrapper {
-    height: 260px;
+    height: 250px;
   }
 
   .detail-title {
@@ -482,97 +547,76 @@
   }
 
   .detail-price {
-    font-size: 22px;
+    font-size: 23px;
   }
 
-  .detail-actions-section {
+  .detail-specs-list li {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
+    gap: 4px;
   }
 
+  .detail-actions-top,
   .detail-btn-row {
     flex-direction: column;
+    align-items: stretch;
+    width: 100%;
   }
 
-  /* Footer thu gọn */
-  .footer-policies-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
+  /* Auth & Admin Mobile */
+  .auth-card {
+    padding: 24px 18px;
+  }
+
+  .admin-header {
+    padding: 18px;
+  }
+
+  .admin-header-actions,
+  .admin-header-actions .btn {
+    width: 100%;
+  }
+
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Footer Mobile */
+  .footer-policies-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .policy-card {
-    padding: 14px 16px !important;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
+    padding: 14px 16px;
   }
 }
 
-/* ----------------------------------------------------------
-   4. FOLDABLES HẸP & ULTRA SMALL MOBILE (<= 360px: Galaxy Z Fold, iPhone SE)
-   ---------------------------------------------------------- */
-@media (max-width: 360px) {
+/* 4. COMPACT MOBILE & FOLDABLES (<= 375px) */
+@media (max-width: 375px) {
   .container {
-    padding: 0 10px;
+    padding: 0 12px;
   }
 
   .logo-title {
-    font-size: 15px;
-  }
-
-  .logo-badge {
-    width: 30px;
-    height: 30px;
     font-size: 16px;
   }
 
-  .btn-mobile-hamburger {
-    width: 32px;
-    height: 32px;
+  .carousel-title {
+    font-size: 20px;
   }
 
-  .header-search-input {
-    font-size: 12px;
-    padding: 8px 36px 8px 10px;
+  .tech-chip-grid {
+    grid-template-columns: 1fr;
   }
+}
 
-  .header-search-btn {
-    width: 28px;
-    height: 28px;
-    right: 3px;
-  }
-
-  .header-action-btn.cart-btn {
-    padding: 6px 8px;
-  }
-
-  /* 1 cột cho màn hình gập siêu hẹp để chống vỡ */
+@media (max-width: 340px) {
   .products-grid,
   .product-grid,
   .components-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-
-  .carousel-title {
-    font-size: 18px;
-  }
-
-  .carousel-badge {
-    font-size: 9.5px;
-    padding: 3px 8px;
-  }
-
-  .voucher-pill {
-    font-size: 10.5px;
-    padding: 2px 6px;
-  }
-
-  .btn-comp-cart,
-  .btn-comp-build {
-    font-size: 10.5px;
-    padding: 6px;
+    grid-template-columns: 1fr;
   }
 }

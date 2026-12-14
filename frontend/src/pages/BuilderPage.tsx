@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Wrench,
@@ -7,6 +7,7 @@ import {
   Plus,
   Trash2,
   CheckCircle2,
+  AlertTriangle,
   X,
   Search,
   Cpu,
@@ -28,7 +29,6 @@ import { formatVND } from '../lib/formatters';
 import builderService from '../services/builderService';
 import { ComponentItem } from '../types';
 
-// Map icon string sang Lucide icon component
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   Cpu,
   Layers,
@@ -43,10 +43,153 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   Headphones
 };
 
+interface CompatibilityReport {
+  issues: string[];
+  estimatedTdp: number;
+  recommendedPsuWatts: number;
+}
+
+function detectCpuPlatform(cpu: ComponentItem): { vendor: 'intel' | 'amd' | null; socket: string | null; ramGen: 'DDR4' | 'DDR5' | null } {
+  const text = `${cpu.name} ${cpu.brand} ${JSON.stringify(cpu.specs || {})}`.toUpperCase();
+  if (text.includes('LGA1851') || text.includes('CORE ULTRA')) {
+    return { vendor: 'intel', socket: 'LGA1851', ramGen: 'DDR5' };
+  }
+  if (text.includes('LGA1700') || /I[3579]-1[234]\d{2}/.test(text)) {
+    return { vendor: 'intel', socket: 'LGA1700', ramGen: null };
+  }
+  if (text.includes('AM5') || /RYZEN\s+[579]\s+[789]\d{3}/.test(text)) {
+    return { vendor: 'amd', socket: 'AM5', ramGen: 'DDR5' };
+  }
+  if (text.includes('AM4') || /RYZEN\s+[3579]\s+[345]\d{3}/.test(text)) {
+    return { vendor: 'amd', socket: 'AM4', ramGen: 'DDR4' };
+  }
+  if (text.includes('INTEL') || text.includes('CORE')) {
+    return { vendor: 'intel', socket: null, ramGen: null };
+  }
+  if (text.includes('AMD') || text.includes('RYZEN')) {
+    return { vendor: 'amd', socket: null, ramGen: null };
+  }
+  return { vendor: null, socket: null, ramGen: null };
+}
+
+function detectBoardPlatform(board: ComponentItem): { vendor: 'intel' | 'amd' | null; socket: string | null; ramGen: 'DDR4' | 'DDR5' | null } {
+  const text = `${board.name} ${board.brand} ${JSON.stringify(board.specs || {})}`.toUpperCase();
+  const ramGen: 'DDR4' | 'DDR5' | null = text.includes('DDR5')
+    ? 'DDR5'
+    : text.includes('DDR4') || text.includes('D4')
+    ? 'DDR4'
+    : null;
+
+  if (text.includes('LGA1851') || text.includes('Z890') || text.includes('B860')) {
+    return { vendor: 'intel', socket: 'LGA1851', ramGen: ramGen || 'DDR5' };
+  }
+  if (text.includes('LGA1700') || text.includes('Z790') || text.includes('B760') || text.includes('H610') || text.includes('Z690') || text.includes('B660')) {
+    return { vendor: 'intel', socket: 'LGA1700', ramGen };
+  }
+  if (text.includes('AM5') || text.includes('X870') || text.includes('B850') || text.includes('X670') || text.includes('B650') || text.includes('A620')) {
+    return { vendor: 'amd', socket: 'AM5', ramGen: ramGen || 'DDR5' };
+  }
+  if (text.includes('AM4') || text.includes('B550') || text.includes('X570') || text.includes('B450') || text.includes('A520')) {
+    return { vendor: 'amd', socket: 'AM4', ramGen: ramGen || 'DDR4' };
+  }
+  return { vendor: null, socket: null, ramGen };
+}
+
+function estimateComponentTdp(selected: Record<string, ComponentItem | null>): CompatibilityReport {
+  const issues: string[] = [];
+  const cpu = selected.cpu;
+  const board = selected.mainboard;
+  const ram = selected.ram;
+  const vga = selected.vga;
+  const psu = selected.psu;
+
+  // 1. CPU vs Mainboard Socket Validation
+  if (cpu && board) {
+    const cpuInfo = detectCpuPlatform(cpu);
+    const boardInfo = detectBoardPlatform(board);
+    if (cpuInfo.vendor && boardInfo.vendor && cpuInfo.vendor !== boardInfo.vendor) {
+      issues.push(
+        `Không tương thích nền tảng: CPU ${cpuInfo.vendor.toUpperCase()} không lắp được trên Mainboard chipset ${boardInfo.socket || boardInfo.vendor.toUpperCase()}.`
+      );
+    } else if (cpuInfo.socket && boardInfo.socket && cpuInfo.socket !== boardInfo.socket) {
+      issues.push(
+        `Lệch chuẩn Socket: CPU dùng ${cpuInfo.socket} nhưng Mainboard hỗ trợ ${boardInfo.socket}.`
+      );
+    }
+  }
+
+  // 2. RAM Generation (DDR4 vs DDR5) Validation
+  if (ram) {
+    const ramText = `${ram.name} ${JSON.stringify(ram.specs || {})}`.toUpperCase();
+    const selectedRamGen: 'DDR4' | 'DDR5' | null = ramText.includes('DDR5')
+      ? 'DDR5'
+      : ramText.includes('DDR4')
+      ? 'DDR4'
+      : null;
+
+    if (selectedRamGen && board) {
+      const boardInfo = detectBoardPlatform(board);
+      if (boardInfo.ramGen && boardInfo.ramGen !== selectedRamGen) {
+        issues.push(
+          `Lệch chuẩn RAM: Mainboard hỗ trợ ${boardInfo.ramGen} nhưng bạn đang chọn thanh RAM ${selectedRamGen}.`
+        );
+      }
+    } else if (selectedRamGen && cpu) {
+      const cpuInfo = detectCpuPlatform(cpu);
+      if (cpuInfo.ramGen && cpuInfo.ramGen !== selectedRamGen) {
+        issues.push(
+          `Lệch chuẩn RAM: Dòng CPU (${cpuInfo.socket || cpu.brand}) yêu cầu ${cpuInfo.ramGen} nhưng RAM đang chọn là ${selectedRamGen}.`
+        );
+      }
+    }
+  }
+
+  // 3. TDP & Recommended PSU Wattage Calculation
+  let tdp = 0;
+  const hasCoreParts = Boolean(cpu || vga || board || ram || selected.storage);
+  if (hasCoreParts) {
+    tdp += 65; // Base system (fans, NVMe, motherboard, peripherals)
+  }
+
+  if (cpu) {
+    const cText = cpu.name.toUpperCase();
+    if (/I9|ULTRA\s*9|RYZEN\s*9/.test(cText)) tdp += 210;
+    else if (/I7|ULTRA\s*7|RYZEN\s*7/.test(cText)) tdp += 145;
+    else if (/I5|ULTRA\s*5|RYZEN\s*5/.test(cText)) tdp += 105;
+    else tdp += 65;
+  }
+
+  if (vga) {
+    const vText = vga.name.toUpperCase();
+    if (/4090|5090/.test(vText)) tdp += 450;
+    else if (/4080|5080|7900\s*XTX/.test(vText)) tdp += 320;
+    else if (/4070\s*TI|7900\s*XT|7800\s*XT/.test(vText)) tdp += 275;
+    else if (/4070|7700\s*XT|3080/.test(vText)) tdp += 220;
+    else if (/4060\s*TI|6700|7600/.test(vText)) tdp += 165;
+    else if (/4060|3060|6600|A750|A770/.test(vText)) tdp += 130;
+    else tdp += 100;
+  }
+
+  const recommendedPsuWatts = tdp > 0 ? Math.max(450, Math.ceil((tdp * 1.35) / 50) * 50) : 0;
+
+  if (psu && recommendedPsuWatts > 0) {
+    const matchWatts = `${psu.name} ${JSON.stringify(psu.specs || {})}`.match(/(\d{3,4})\s*W/i);
+    if (matchWatts) {
+      const psuWatts = Number(matchWatts[1]);
+      if (psuWatts > 0 && psuWatts < recommendedPsuWatts) {
+        issues.push(
+          `Công suất nguồn thấp: Nguồn đang chọn (${psuWatts}W) thấp hơn mức khuyến nghị ${recommendedPsuWatts}W cho cấu hình này.`
+        );
+      }
+    }
+  }
+
+  return { issues, estimatedTdp: tdp, recommendedPsuWatts };
+}
+
 const BuilderPage: React.FC = () => {
   const navigate = useNavigate();
 
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const {
     selectedComponents,
     activeSlotType,
@@ -61,14 +204,11 @@ const BuilderPage: React.FC = () => {
 
   const { addToCart } = useCart();
 
-  // State bên trong Modal chọn linh kiện
-  const [modalRawList, setModalRawList] = useState<ComponentItem[]>([]); // Toàn bộ linh kiện của slot hiện tại
+  const [modalRawList, setModalRawList] = useState<ComponentItem[]>([]);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
   const [modalSearch, setModalSearch] = useState<string>('');
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]); // Danh sách các hãng đang chọn, hỗ trợ cộng dồn
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
 
-  // === 2. GỌI API (EFFECTS) ===
-  // Gọi API lấy toàn bộ linh kiện của slot khi người dùng mở modal
   useEffect(() => {
     if (!activeSlotType) {
       setModalRawList([]);
@@ -77,10 +217,15 @@ const BuilderPage: React.FC = () => {
       return;
     }
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveSlotType(null);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
     const fetchSlotComponents = async () => {
       try {
         setModalLoading(true);
-        // Nạp toàn bộ danh sách linh kiện của slot này từ backend
         const res = await builderService.getComponentsByType(activeSlotType);
         setModalRawList(res?.data || []);
       } catch (err) {
@@ -91,10 +236,18 @@ const BuilderPage: React.FC = () => {
     };
 
     fetchSlotComponents();
-  }, [activeSlotType]);
 
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
-  // Xử lý thêm toàn bộ cấu hình vào giỏ hàng
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeSlotType, setActiveSlotType]);
+
+  const compatReport = useMemo(
+    () => estimateComponentTdp(selectedComponents),
+    [selectedComponents]
+  );
+
   const handleAddAllToCart = () => {
     const success = addBuildToCart(addToCart);
     if (success) {
@@ -102,24 +255,15 @@ const BuilderPage: React.FC = () => {
     }
   };
 
-  // Bật/tắt chọn thương hiệu (hỗ trợ cộng dồn nhiều hãng)
   const toggleBrand = (brand: string) => {
-    setSelectedBrands((prev) => {
-      if (prev.includes(brand)) {
-        return prev.filter((b) => b !== brand);
-      } else {
-        return [...prev, brand];
-      }
-    });
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
   };
 
-  // Lấy thông tin slot đang chọn trong modal
   const currentSlotInfo = BUILDER_COMPONENTS.find((c) => c.key === activeSlotType);
-
-  // Lấy danh sách tất cả thương hiệu có sẵn của slot hiện tại
   const availableBrands = Array.from(new Set(modalRawList.map((item) => item.brand).filter(Boolean)));
 
-  // Danh sách linh kiện sau khi lọc theo từ khóa tìm kiếm và các thương hiệu đã chọn
   const modalList = modalRawList.filter((item) => {
     const matchSearch = modalSearch
       ? item.name.toLowerCase().includes(modalSearch.toLowerCase().trim())
@@ -129,7 +273,6 @@ const BuilderPage: React.FC = () => {
     return matchSearch && matchBrand;
   });
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
     <div className="builder-page">
       <div className="container">
@@ -141,11 +284,11 @@ const BuilderPage: React.FC = () => {
           </div>
           <h1>TỰ TAY XÂY DỰNG CẤU HÌNH PC CHUYÊN NGHIỆP</h1>
           <p>
-            Chọn 11 nhóm linh kiện từ CPU, Card màn hình đến Tản nhiệt. Hệ thống tự động tính toán tổng ngân sách thời gian thực và cho phép thêm ngay vào giỏ hàng!
+            Chọn 11 nhóm linh kiện từ CPU, Mainboard, RAM đến Card đồ họa. Hệ thống tự động kiểm tra tương thích Socket, chuẩn RAM DDR4/DDR5, ước tính công suất nguồn (PSU) và tổng hợp chi phí theo thời gian thực!
           </p>
         </div>
 
-        {/* Thanh tóm tắt nhanh chi phí & thao tác */}
+        {/* Sticky Summary Bar */}
         <div className="builder-summary-sticky">
           <div className="summary-left">
             <div className="summary-stat">
@@ -162,16 +305,18 @@ const BuilderPage: React.FC = () => {
 
           <div className="summary-actions">
             <button
+              type="button"
               onClick={resetBuild}
-              className="btn btn-outline btn-reset-build"
+              className="btn btn-outline"
               title="Làm mới cấu hình"
             >
               <RotateCcw size={16} />
               <span>Làm mới</span>
             </button>
             <button
+              type="button"
               onClick={handleAddAllToCart}
-              className="btn btn-primary btn-add-build"
+              className="btn btn-primary"
               disabled={selectedCount === 0}
             >
               <ShoppingCart size={18} />
@@ -180,7 +325,51 @@ const BuilderPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Danh sách 11 khe cắm linh kiện */}
+        {/* Hardware Compatibility & PSU Advisor */}
+        {selectedCount > 0 && (
+          <div className="builder-compat-bar" role="status" aria-live="polite">
+            <div className="compat-bar-header">
+              {compatReport.issues.length === 0 ? (
+                <span className="compat-status-pill ok">
+                  <CheckCircle2 size={16} />
+                  <span>Kiểm tra tương thích: Các linh kiện đang chọn tương thích tốt</span>
+                </span>
+              ) : (
+                <span className="compat-status-pill warn">
+                  <AlertTriangle size={16} />
+                  <span>Phát hiện {compatReport.issues.length} lưu ý tương thích phần cứng</span>
+                </span>
+              )}
+
+              {compatReport.estimatedTdp > 0 && (
+                <div className="compat-wattage-group">
+                  <span>Công suất tiêu thụ ước tính (TDP):</span>
+                  <span className="compat-wattage-badge">
+                    <Zap size={14} className="text-accent" />
+                    <span>~{compatReport.estimatedTdp}W</span>
+                  </span>
+                  <span>Nguồn PSU khuyến nghị:</span>
+                  <span className="compat-wattage-badge">
+                    <span>&ge; {compatReport.recommendedPsuWatts}W</span>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {compatReport.issues.length > 0 && (
+              <ul className="compat-issues-list">
+                {compatReport.issues.map((issue, idx) => (
+                  <li key={idx} className="compat-issue-item">
+                    <AlertTriangle size={14} />
+                    <span>{issue}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* 11 Component Slots */}
         <div className="builder-slots-list">
           {BUILDER_COMPONENTS.map((slot) => {
             const IconComponent = ICON_MAP[slot.icon] || Cpu;
@@ -190,10 +379,10 @@ const BuilderPage: React.FC = () => {
               <div
                 key={slot.key}
                 className={`builder-slot-row ${chosenItem ? 'slot-filled' : 'slot-empty'}`}
+                onClick={!chosenItem ? () => setActiveSlotType(slot.key) : undefined}
               >
-                {/* Cột trái: Thông tin slot */}
                 <div className="slot-meta">
-                  <div className="slot-icon-box">
+                  <div className="slot-icon-box" aria-hidden="true">
                     <IconComponent size={22} />
                   </div>
                   <div className="slot-name-group">
@@ -204,7 +393,6 @@ const BuilderPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Cột giữa: Linh kiện đã chọn (nếu có) */}
                 <div className="slot-content">
                   {chosenItem ? (
                     <div className="slot-chosen-card">
@@ -217,22 +405,20 @@ const BuilderPage: React.FC = () => {
                         <span className="slot-chosen-brand">{chosenItem.brand}</span>
                         <h5 className="slot-chosen-title">{chosenItem.name}</h5>
                       </div>
-                      <div className="slot-chosen-price">
-                        {formatVND(chosenItem.price)}
-                      </div>
+                      <div className="slot-chosen-price">{formatVND(chosenItem.price)}</div>
                     </div>
                   ) : (
                     <div className="slot-placeholder">
-                      <span>Chưa chọn linh kiện cho mục này</span>
+                      <span>Chưa chọn linh kiện cho mục này — Bấm để chọn</span>
                     </div>
                   )}
                 </div>
 
-                {/* Cột phải: Nút thao tác */}
-                <div className="slot-action-col">
+                <div className="slot-action-col" onClick={(e) => e.stopPropagation()}>
                   {chosenItem ? (
                     <div className="slot-action-btn-group">
                       <button
+                        type="button"
                         onClick={() => setActiveSlotType(slot.key)}
                         className="btn btn-sm btn-outline"
                         title="Đổi linh kiện khác"
@@ -240,8 +426,10 @@ const BuilderPage: React.FC = () => {
                         Thay đổi
                       </button>
                       <button
+                        type="button"
                         onClick={() => removeComponent(slot.key)}
-                        className="btn btn-sm btn-delete-slot"
+                        className="btn-delete-slot"
+                        aria-label={`Xóa ${slot.label}`}
                         title="Xóa linh kiện này"
                       >
                         <Trash2 size={16} />
@@ -249,8 +437,9 @@ const BuilderPage: React.FC = () => {
                     </div>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => setActiveSlotType(slot.key)}
-                      className="btn btn-sm btn-primary btn-select-part"
+                      className="btn btn-sm btn-primary"
                     >
                       <Plus size={16} />
                       <span>Chọn linh kiện</span>
@@ -269,10 +458,12 @@ const BuilderPage: React.FC = () => {
             <span className="bottom-total-price">{formatVND(totalBuilderPrice)}</span>
           </div>
           <div className="bottom-btn-group">
-            <button onClick={resetBuild} className="btn btn-outline">
-              <RotateCcw size={16} /> Làm mới cấu hình
+            <button type="button" onClick={resetBuild} className="btn btn-outline">
+              <RotateCcw size={16} />
+              <span>Làm mới cấu hình</span>
             </button>
             <button
+              type="button"
               onClick={handleAddAllToCart}
               className="btn btn-primary btn-lg"
               disabled={selectedCount === 0}
@@ -284,34 +475,45 @@ const BuilderPage: React.FC = () => {
         </div>
       </div>
 
-      {/* MODAL POPUP CHỌN LINH KIỆN CHO SLOT */}
+      {/* MODAL POPUP CHỌN LINH KIỆN */}
       {activeSlotType && (
-        <div className="modal-backdrop" onClick={() => setActiveSlotType(null)}>
+        <div
+          className="modal-backdrop"
+          onClick={() => setActiveSlotType(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Chọn linh kiện ${currentSlotInfo?.label || ''}`}
+        >
           <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-            {/* Modal Header */}
             <div className="modal-header">
               <div className="modal-title-group">
                 <h3>Chọn linh kiện: {currentSlotInfo?.label}</h3>
-                <span className="modal-subtitle">Kho linh kiện chính hãng 100% bảo hành đổi mới</span>
+                <span className="modal-subtitle">Kho linh kiện chính hãng 100% — Bảo hành đổi mới</span>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveSlotType(null)}
                 className="modal-close-btn"
+                aria-label="Đóng cửa sổ chọn linh kiện"
                 title="Đóng modal"
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* Modal Filter Toolbar */}
             <div className="modal-toolbar">
               <div className="modal-search-box">
+                <label htmlFor="builder-modal-search" className="sr-only">
+                  Tìm kiếm linh kiện trong danh sách
+                </label>
                 <Search size={16} className="modal-search-icon" />
                 <input
-                  type="text"
+                  id="builder-modal-search"
+                  type="search"
                   placeholder={`Tìm ${currentSlotInfo?.label}...`}
                   value={modalSearch}
                   onChange={(e) => setModalSearch(e.target.value)}
+                  autoFocus
                 />
               </div>
 
@@ -330,14 +532,7 @@ const BuilderPage: React.FC = () => {
                         >
                           <span>{b}</span>
                           {isSelected && (
-                            <span
-                              className="chip-remove-x"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleBrand(b);
-                              }}
-                              title={`Bỏ chọn ${b}`}
-                            >
+                            <span className="chip-remove-x" aria-hidden="true">
                               <X size={12} />
                             </span>
                           )}
@@ -350,7 +545,6 @@ const BuilderPage: React.FC = () => {
                         type="button"
                         onClick={() => setSelectedBrands([])}
                         className="btn-clear-brands"
-                        title="Bỏ lọc tất cả các hãng"
                       >
                         Bỏ lọc tất cả ({selectedBrands.length})
                       </button>
@@ -360,7 +554,6 @@ const BuilderPage: React.FC = () => {
               )}
             </div>
 
-            {/* Modal Items List */}
             <div className="modal-body">
               {modalLoading ? (
                 <div className="loading-spinner">Đang nạp danh sách linh kiện...</div>
@@ -371,31 +564,34 @@ const BuilderPage: React.FC = () => {
               ) : (
                 <div className="modal-component-grid">
                   {modalList.map((item) => {
-                    const isCurrentSelected =
-                      selectedComponents[activeSlotType]?.id === item.id;
+                    const isCurrentSelected = selectedComponents[activeSlotType]?.id === item.id;
 
                     return (
                       <div
                         key={item.id}
                         className={`modal-comp-card ${isCurrentSelected ? 'selected-comp' : ''}`}
                       >
-                        <img src={item.image} alt={item.name} className="modal-comp-img" />
+                        <img src={item.image} alt={item.name} className="modal-comp-img" loading="lazy" />
                         <div className="modal-comp-info">
                           <span className="modal-comp-brand">{item.brand}</span>
-                          <h5 className="modal-comp-name">{item.name}</h5>
+                          <h5 className="modal-comp-name" title={item.name}>
+                            {item.name}
+                          </h5>
                           <div className="modal-comp-price">{formatVND(item.price)}</div>
                         </div>
 
                         <button
+                          type="button"
                           onClick={() => selectComponent(activeSlotType, item)}
                           className={`btn btn-sm ${isCurrentSelected ? 'btn-accent' : 'btn-primary'}`}
                         >
                           {isCurrentSelected ? (
                             <>
-                              <CheckCircle2 size={16} /> Đang chọn
+                              <CheckCircle2 size={15} />
+                              <span>Đang chọn</span>
                             </>
                           ) : (
-                            'Chọn linh kiện này'
+                            <span>Chọn linh kiện này</span>
                           )}
                         </button>
                       </div>

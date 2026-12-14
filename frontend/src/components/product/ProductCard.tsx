@@ -5,30 +5,29 @@ import { useCart } from '../../hooks/useCart';
 import { formatVND } from '../../lib/formatters';
 import { Product } from '../../types';
 
+type ProductCardData = Product & {
+  isSale?: boolean;
+  cpu?: string;
+  vga?: string;
+};
+
 interface ProductCardProps {
-  product: Product;
+  product: ProductCardData;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const { addToCart, setIsCartOpen } = useCart();
 
   if (!product) return null;
 
-  // Tính phần trăm giảm giá nếu có
   const discountPercent =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : (product.discount || 0);
+      : product.discount || 0;
 
-  // Lấy thông số từ specs hoặc trực tiếp từ product
-  const cpu = product.specs?.cpu || (product as any).cpu;
-  const vga = product.specs?.gpu || (product as any).vga;
+  const cpu = product.specs?.cpu || product.cpu;
+  const vga = product.specs?.gpu || product.vga;
 
-  // === 2. GỌI API (EFFECTS) ===
-  // Không có
-
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -36,15 +35,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     setIsCartOpen(true);
   };
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
-    <div className="product-card">
+    <article className="product-card">
       {/* Badges */}
       <div className="product-badges">
         {discountPercent > 0 && (
           <span className="badge badge-sale">-{discountPercent}%</span>
         )}
-        {(product.badge || (product as any).isSale) && (
+        {(product.badge || product.isSale) && (
           <span className="badge badge-hot">{product.badge || 'HOT SALE'}</span>
         )}
       </div>
@@ -57,9 +55,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="product-img"
           loading="lazy"
         />
-        <div className="product-overlay">
+        <div className="product-overlay" aria-hidden="true">
           <span className="quick-view-text">
-            <Eye size={16} /> Xem chi tiết
+            <Eye size={15} />
+            <span>Xem chi tiết</span>
           </span>
         </div>
       </Link>
@@ -67,7 +66,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Product Information */}
       <div className="product-body">
         <div className="product-meta">
-          <span className="product-category">{product.category === 'pc' ? 'PC Gaming' : product.category === 'laptop' ? 'Laptop Gaming' : product.category}</span>
+          <span className="product-category">
+            {product.category === 'pc'
+              ? 'PC Gaming'
+              : product.category === 'laptop'
+              ? 'Laptop Gaming'
+              : product.category}
+          </span>
           <span className="product-brand">{product.brand}</span>
         </div>
 
@@ -75,23 +80,23 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {product.name}
         </Link>
 
-        {/* Specs Highlights */}
         {(cpu || vga) && (
           <div className="product-specs-list">
             {cpu && (
-              <span className="spec-tag" title="CPU">
-                <Cpu size={12} /> {cpu}
+              <span className="spec-tag" title={`CPU: ${cpu}`}>
+                <Cpu size={12} />
+                <span>{cpu}</span>
               </span>
             )}
             {vga && (
-              <span className="spec-tag" title="VGA">
-                <Zap size={12} /> {vga}
+              <span className="spec-tag" title={`VGA: ${vga}`}>
+                <Zap size={12} />
+                <span>{vga}</span>
               </span>
             )}
           </div>
         )}
 
-        {/* Pricing */}
         <div className="product-price-section">
           <div className="product-current-price">{formatVND(product.price)}</div>
           {product.originalPrice > product.price && (
@@ -99,17 +104,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
         </div>
 
-        {/* Action Button */}
         <button
+          type="button"
           onClick={handleAddToCart}
-          className="btn btn-add-cart"
+          className="btn-add-cart"
           title="Thêm vào giỏ hàng"
         >
           <ShoppingCart size={16} />
           <span>Thêm Vào Giỏ</span>
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 

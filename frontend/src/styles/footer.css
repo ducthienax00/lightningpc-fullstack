@@ -1,46 +1,30 @@
 /* ==========================================================
-   ⚡ 10. CHÂN TRANG & CHÍNH SÁCH CAM KẾT (FOOTER.CSS)
-   Author: Hoàng Đức Thiện (Fullstack Developer - Lightning PC)
-   Phong cách High-Tech Cyber Gaming, Dark/Light Mode đồng bộ
+   10. FOOTER & POLICY HIGHLIGHTS
+   LightningPC — UI/UX Pro Max
    ========================================================== */
 
 .site-footer {
-  background: var(--bg-alt);
+  background: var(--bg-surface);
   border-top: 1px solid var(--border-color);
   padding: 0 0 28px;
   color: var(--text-main);
-  margin-top: 60px;
+  margin-top: 64px;
   position: relative;
   overflow: hidden;
 }
 
 [data-theme="dark"] .site-footer {
-  background: linear-gradient(180deg, #0b0f17 0%, #06090e 100%);
-  border-top-color: rgba(0, 210, 255, 0.15);
+  background: linear-gradient(180deg, #0c121e 0%, #070b12 100%);
 }
 
 [data-theme="light"] .site-footer {
-  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
-  border-top-color: #cbd5e1;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
 }
 
-/* ----------------------------------------------------------
-   1. POLICY HIGHLIGHTS (DÀN HÀNG NGANG TRÊN MÀN HÌNH LỚN)
-   ---------------------------------------------------------- */
+/* 1. POLICY HIGHLIGHTS */
 .footer-policies {
   padding: 36px 0;
   border-bottom: 1px solid var(--border-color);
-  position: relative;
-}
-
-[data-theme="dark"] .footer-policies {
-  background: rgba(18, 23, 33, 0.6);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="light"] .footer-policies {
-  background: #ffffff;
-  border-bottom-color: #e2e8f0;
 }
 
 .footer-policies-grid {
@@ -49,79 +33,56 @@
   gap: 20px;
 }
 
-/* Thẻ Policy Card nổi bật với bo góc tròn và hiệu ứng hover neon */
 .policy-card {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 20px 22px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-smooth);
-  position: relative;
-  overflow: hidden;
-}
-
-[data-theme="dark"] .policy-card {
-  background: linear-gradient(135deg, rgba(24, 32, 44, 0.8) 0%, rgba(17, 24, 39, 0.95) 100%);
-  border-color: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(10px);
-}
-
-[data-theme="light"] .policy-card {
-  background: #ffffff;
-  border-color: #e2e8f0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--transition-smooth),
+    box-shadow var(--transition-smooth),
+    background-color var(--transition-smooth);
 }
 
 .policy-card:hover {
-  transform: translateY(-4px);
   border-color: var(--accent-cyan);
-  box-shadow: 0 10px 26px rgba(0, 210, 255, 0.18);
+  background: var(--bg-card-hover);
+  box-shadow: var(--shadow-md);
 }
 
-[data-theme="light"] .policy-card:hover {
-  border-color: #0284c7;
-  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.12);
-}
-
-/* Icon tròn bo cong ấn tượng */
 .policy-icon-wrapper {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: rgba(0, 210, 255, 0.1);
-  border: 1px solid rgba(0, 210, 255, 0.25);
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  background: rgba(2, 132, 199, 0.09);
+  border: 1px solid var(--border-glow);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--accent-cyan);
   flex-shrink: 0;
-  transition: all var(--transition-smooth);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-[data-theme="light"] .policy-icon-wrapper {
-  background: rgba(13, 110, 253, 0.08);
-  border-color: rgba(13, 110, 253, 0.2);
-  color: #0284c7;
+[data-theme="dark"] .policy-icon-wrapper {
+  background: rgba(34, 211, 238, 0.1);
 }
 
 .policy-card:hover .policy-icon-wrapper {
   background: var(--accent-cyan);
-  color: #0b0e14;
-  transform: scale(1.08) rotate(3deg);
-  box-shadow: 0 0 16px rgba(0, 210, 255, 0.5);
-}
-
-[data-theme="light"] .policy-card:hover .policy-icon-wrapper {
-  background: #0284c7;
-  color: #ffffff;
+  color: var(--accent-on-cyan);
+  border-color: var(--accent-cyan);
 }
 
 .policy-card h4 {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--text-main);
   margin-bottom: 4px;
@@ -131,19 +92,17 @@
 .policy-card p {
   font-size: 12.5px;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-/* ----------------------------------------------------------
-   2. MAIN FOOTER CONTENT (LINKS & BRAND INFO)
-   ---------------------------------------------------------- */
+/* 2. MAIN FOOTER CONTENT */
 .footer-content {
-  padding: 48px 0 36px;
+  padding: 44px 0 36px;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  grid-template-columns: 1.4fr 1fr 1fr 1.25fr;
   gap: 36px;
 }
 
@@ -153,36 +112,40 @@
   gap: 14px;
 }
 
-/* Brand col */
 .footer-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  width: fit-content;
 }
 
 .footer-logo .logo-badge {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #00d2ff, #7928ca);
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  box-shadow: 0 0 12px rgba(0, 210, 255, 0.4);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .footer-logo .logo-badge {
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
 }
 
 .footer-logo .logo-title {
-  font-size: 20px;
+  font-family: var(--font-heading);
+  font-size: 19px;
   font-weight: 900;
   color: var(--text-main);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 .footer-desc {
   font-size: 13px;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .author-badge {
@@ -191,10 +154,10 @@
   gap: 6px;
   font-size: 12px;
   padding: 6px 12px;
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-full);
-  color: var(--text-dim);
+  color: var(--text-muted);
   width: fit-content;
 }
 
@@ -202,15 +165,14 @@
   color: var(--accent-cyan);
 }
 
-/* Headings & Links */
 .footer-heading {
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--text-main);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   position: relative;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
 }
 
 .footer-heading::after {
@@ -228,23 +190,21 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .footer-links a {
   font-size: 13px;
   color: var(--text-muted);
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
   display: inline-block;
 }
 
 .footer-links a:hover {
   color: var(--accent-cyan);
-  transform: translateX(4px);
 }
 
-/* Contact Info list */
 .footer-contact {
   list-style: none;
   display: flex;
@@ -258,7 +218,7 @@
   gap: 10px;
   font-size: 13px;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .footer-contact li svg {
@@ -267,9 +227,7 @@
   margin-top: 2px;
 }
 
-/* ----------------------------------------------------------
-   3. FOOTER BOTTOM & COPYRIGHT
-   ---------------------------------------------------------- */
+/* 3. FOOTER BOTTOM */
 .footer-bottom {
   border-top: 1px solid var(--border-color);
   padding-top: 22px;
@@ -287,9 +245,10 @@
 
 .footer-tech-stack span {
   font-size: 12px;
-  background: var(--bg-surface);
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
+  font-weight: 600;
+  background: var(--bg-card);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
   color: var(--text-muted);
 }

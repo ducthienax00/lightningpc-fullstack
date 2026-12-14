@@ -22,19 +22,26 @@ import { formatVND } from '../lib/formatters';
 import ProductCard from '../components/product/ProductCard';
 import { Product } from '../types';
 
+type ProductExtended = Product & {
+  rating?: string | number;
+  cpu?: string;
+  vga?: string;
+  ram?: string;
+  storage?: string;
+  screen?: string;
+};
+
 const ProductDetailPage: React.FC = () => {
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart, setIsCartOpen } = useCart();
 
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<ProductExtended | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [quantity, setQuantity] = useState<number>(1);
   const [addedNotice, setAddedNotice] = useState<boolean>(false);
 
-  // === 2. GỌI API (EFFECTS) ===
   useEffect(() => {
     const fetchDetail = async () => {
       if (!id) return;
@@ -42,10 +49,9 @@ const ProductDetailPage: React.FC = () => {
         setLoading(true);
         setAddedNotice(false);
         const res = await productService.getProductById(id);
-        const currentProduct = res?.data;
+        const currentProduct = res?.data as ProductExtended;
         setProduct(currentProduct);
 
-        // Nạp sản phẩm liên quan cùng danh mục
         if (currentProduct) {
           const listRes =
             currentProduct.category === 'pc' || currentProduct.category === 'PC'
@@ -67,7 +73,6 @@ const ProductDetailPage: React.FC = () => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
   const handleAddToCart = () => {
     if (!product) return;
     addToCart(product, quantity);
@@ -81,10 +86,9 @@ const ProductDetailPage: React.FC = () => {
     setIsCartOpen(true);
   };
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   if (loading) {
     return (
-      <div className="container" style={{ padding: '80px 20px', textAlign: 'center' }}>
+      <div className="container page-state-container">
         <div className="loading-spinner">Đang nạp chi tiết sản phẩm...</div>
       </div>
     );
@@ -92,12 +96,12 @@ const ProductDetailPage: React.FC = () => {
 
   if (!product) {
     return (
-      <div className="container" style={{ padding: '80px 20px', textAlign: 'center' }}>
-        <h2>Không tìm thấy sản phẩm này!</h2>
-        <p style={{ marginTop: '10px', color: 'var(--text-muted)' }}>
+      <div className="container page-state-container">
+        <h2 className="page-state-title">Không tìm thấy sản phẩm này!</h2>
+        <p className="page-state-desc">
           Sản phẩm có thể đã dừng kinh doanh hoặc liên kết không chính xác.
         </p>
-        <Link to="/" className="btn btn-primary" style={{ marginTop: '20px' }}>
+        <Link to="/" className="btn btn-primary">
           Quay lại trang chủ
         </Link>
       </div>
@@ -107,31 +111,32 @@ const ProductDetailPage: React.FC = () => {
   const discountPercent =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : (product.discount || 0);
+      : product.discount || 0;
 
-  const cpu = product.specs?.cpu || (product as any).cpu;
-  const vga = product.specs?.gpu || (product as any).vga;
-  const ram = product.specs?.ram || (product as any).ram;
-  const storage = product.specs?.storage || (product as any).storage;
-  const screen = product.specs?.screen || (product as any).screen;
+  const cpu = product.specs?.cpu || product.cpu;
+  const vga = product.specs?.gpu || product.vga;
+  const ram = product.specs?.ram || product.ram;
+  const storage = product.specs?.storage || product.storage;
+  const screen = product.specs?.screen || product.screen;
 
   return (
     <div className="product-detail-page">
       <div className="container">
         {/* Breadcrumbs & Back Button */}
-        <div className="detail-breadcrumb">
-          <button onClick={() => navigate(-1)} className="btn-back">
-            <ArrowLeft size={16} /> Quay lại
+        <nav className="detail-breadcrumb" aria-label="Breadcrumb">
+          <button type="button" onClick={() => navigate(-1)} className="btn-back">
+            <ArrowLeft size={15} />
+            <span>Quay lại</span>
           </button>
-          <span className="bc-sep">/</span>
+          <span className="bc-sep" aria-hidden="true">/</span>
           <Link to="/">Trang chủ</Link>
-          <span className="bc-sep">/</span>
+          <span className="bc-sep" aria-hidden="true">/</span>
           <Link to={product.category === 'pc' || product.category === 'PC' ? '/pc' : '/laptop'}>
             {product.category === 'pc' || product.category === 'PC' ? 'PC Gaming' : 'Laptop'}
           </Link>
-          <span className="bc-sep">/</span>
+          <span className="bc-sep" aria-hidden="true">/</span>
           <span className="bc-current">{product.name}</span>
-        </div>
+        </nav>
 
         {/* Main Product Layout */}
         <div className="detail-main-layout">
@@ -144,7 +149,6 @@ const ProductDetailPage: React.FC = () => {
               )}
             </div>
 
-            {/* Commitments list */}
             <div className="detail-commitments">
               <div className="commit-item">
                 <ShieldCheck size={20} className="text-accent" />
@@ -152,7 +156,7 @@ const ProductDetailPage: React.FC = () => {
               </div>
               <div className="commit-item">
                 <Truck size={20} className="text-accent" />
-                <span>Miễn phí giao hàng toàn quốc - Đồng kiểm khi nhận</span>
+                <span>Miễn phí giao hàng toàn quốc — Đồng kiểm khi nhận</span>
               </div>
               <div className="commit-item">
                 <RotateCcw size={20} className="text-accent" />
@@ -168,16 +172,15 @@ const ProductDetailPage: React.FC = () => {
 
             <div className="detail-rating-row">
               <div className="stars-group">
-                <Star size={16} fill="#ffd700" color="#ffd700" />
-                <span className="rating-score">{(product as any).rating || '5.0'}</span>
+                <Star size={16} fill="#f59e0b" color="#f59e0b" />
+                <span className="rating-score">{product.rating || '5.0'}</span>
               </div>
-              <span className="dot-sep">•</span>
-              <span className="category-label">Danh mục: {product.category}</span>
-              <span className="dot-sep">•</span>
+              <span className="dot-sep" aria-hidden="true">•</span>
+              <span className="category-label">Danh mục: {product.category.toUpperCase()}</span>
+              <span className="dot-sep" aria-hidden="true">•</span>
               <span className="stock-status">Còn hàng sẵn tại Showroom</span>
             </div>
 
-            {/* Pricing Box */}
             <div className="detail-pricing-box">
               <div className="detail-price">{formatVND(product.price)}</div>
               {product.originalPrice > product.price && (
@@ -185,7 +188,6 @@ const ProductDetailPage: React.FC = () => {
               )}
             </div>
 
-            {/* Specifications Summary List */}
             <div className="detail-specs-box">
               <h3>Thông số kỹ thuật chi tiết:</h3>
               <ul className="detail-specs-list">
@@ -229,40 +231,46 @@ const ProductDetailPage: React.FC = () => {
 
             {/* Quantity Selector & Purchase Buttons */}
             <div className="detail-actions-section">
-              <div className="quantity-select-group">
-                <span className="qty-label">Số lượng:</span>
-                <div className="quantity-counter">
-                  <button
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="qty-btn"
-                    title="Giảm 1"
-                  >
-                    <Minus size={14} />
+              <div className="detail-actions-top">
+                <div className="quantity-select-group">
+                  <span className="qty-label">Số lượng:</span>
+                  <div className="quantity-counter">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="qty-btn"
+                      aria-label="Giảm số lượng"
+                      title="Giảm 1"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="qty-number">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      className="qty-btn"
+                      aria-label="Tăng số lượng"
+                      title="Tăng 1"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="detail-btn-row">
+                  <button type="button" onClick={handleAddToCart} className="btn btn-outline btn-lg">
+                    <ShoppingCart size={18} />
+                    <span>Thêm Vào Giỏ</span>
                   </button>
-                  <span className="qty-number">{quantity}</span>
-                  <button
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="qty-btn"
-                    title="Tăng 1"
-                  >
-                    <Plus size={14} />
+                  <button type="button" onClick={handleBuyNow} className="btn btn-primary btn-lg">
+                    <span>Mua Ngay (Giao Tận Nơi)</span>
                   </button>
                 </div>
               </div>
 
-              <div className="detail-btn-row">
-                <button onClick={handleAddToCart} className="btn btn-outline btn-lg">
-                  <ShoppingCart size={18} />
-                  <span>Thêm Vào Giỏ Hàng</span>
-                </button>
-                <button onClick={handleBuyNow} className="btn btn-primary btn-lg">
-                  <span>Mua Ngay (Giao Tận Nơi)</span>
-                </button>
-              </div>
-
               {addedNotice && (
-                <div className="add-success-alert">
-                  <CheckCircle2 size={18} className="text-success" />
+                <div className="add-success-alert" role="status">
+                  <CheckCircle2 size={18} />
                   <span>Đã thêm sản phẩm vào giỏ hàng thành công!</span>
                 </div>
               )}

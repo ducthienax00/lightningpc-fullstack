@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -9,12 +9,8 @@ import {
   Layers,
   HardDrive,
   Keyboard,
-  Sparkles,
   Zap,
-  Flame,
   Brain,
-  Headphones,
-  Printer,
   Wifi,
   FileCode,
   Apple,
@@ -39,7 +35,7 @@ const VERTICAL_CATEGORIES = [
 ];
 
 const HORIZONTAL_NAV_ITEMS = [
-  { key: 'pc', label: 'PC', path: '/pc', hasMega: true },
+  { key: 'pc', label: 'PC Gaming & Đồ Họa', path: '/pc', hasMega: true },
   { key: 'laptop', label: 'Laptop', path: '/laptop', hasMega: true },
   { key: 'mini-pc', label: 'Mini PC', path: '/pc?search=mini', hasMega: false },
   { key: 'pc-ai', label: 'PC AI', path: '/pc?search=AI', hasMega: false },
@@ -49,12 +45,21 @@ const HORIZONTAL_NAV_ITEMS = [
 ];
 
 const Navbar: React.FC = () => {
-  // === 1. STATE QUẢN LÝ MENU ===
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const location = useLocation();
 
-  // Kiểm tra chính xác item nào đang active, không bị gạch chân trùng lặp
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSidebarOpen(false);
+        setActiveMegaMenu(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const isNavActive = (key: string) => {
     const pathname = location.pathname;
     const search = location.search;
@@ -89,7 +94,6 @@ const Navbar: React.FC = () => {
     }
   };
 
-  // === 3. HÀM XỬ LÝ (HANDLERS) ===
   const handleNavHover = (key: string, hasMega: boolean) => {
     if (hasMega) {
       setActiveMegaMenu(key);
@@ -102,11 +106,10 @@ const Navbar: React.FC = () => {
     setActiveMegaMenu(null);
   };
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
-    <nav className="site-navbar" onMouseLeave={closeMenus}>
+    <nav className="site-navbar" aria-label="Điều hướng danh mục chính" onMouseLeave={closeMenus}>
       <div className="container navbar-container">
-        {/* 1. NÚT "DANH MỤC SẢN PHẨM" CỐ ĐỊNH BÊN TRÁI */}
+        {/* 1. NÚT DANH MỤC SẢN PHẨM */}
         <div
           className="category-btn-wrapper"
           onMouseEnter={() => setIsSidebarOpen(true)}
@@ -115,13 +118,14 @@ const Navbar: React.FC = () => {
           <button
             type="button"
             className="btn-all-categories"
+            aria-expanded={isSidebarOpen}
+            aria-haspopup="true"
             onClick={() => setIsSidebarOpen((prev) => !prev)}
           >
-            <Menu size={20} />
+            <Menu size={18} />
             <span>DANH MỤC SẢN PHẨM</span>
           </button>
 
-          {/* SIDEBAR DANH MỤC DỌC (ẢNH 1) */}
           {isSidebarOpen && (
             <div className="vertical-categories-menu">
               <ul className="vert-cat-list">
@@ -134,7 +138,7 @@ const Navbar: React.FC = () => {
                         onClick={() => setIsSidebarOpen(false)}
                         className="vert-cat-link"
                       >
-                        <IconComp size={18} className="vert-cat-icon" />
+                        <IconComp size={17} className="vert-cat-icon" />
                         <span className="vert-cat-label">{cat.label}</span>
                       </Link>
                     </li>
@@ -145,7 +149,7 @@ const Navbar: React.FC = () => {
           )}
         </div>
 
-        {/* 2. THANH MENU ĐIỀU HƯỚNG NGANG CHUẨN NGUYỄN CÔNG PC */}
+        {/* 2. THANH ĐIỀU HƯỚNG NGANG */}
         <ul className="horizontal-nav-list">
           {HORIZONTAL_NAV_ITEMS.map((item) => {
             const active = isNavActive(item.key);
@@ -166,8 +170,7 @@ const Navbar: React.FC = () => {
             );
           })}
 
-          {/* Nút Build PC đặc biệt rực sáng */}
-          <li className="horizontal-nav-item">
+          <li className="horizontal-nav-item nav-builder-item">
             <Link
               to="/builder"
               className={`horiz-nav-link highlight-builder-nav ${
@@ -175,13 +178,13 @@ const Navbar: React.FC = () => {
               }`}
             >
               <Zap size={15} />
-              <span>⚡ Xây Dựng PC</span>
+              <span>Xây Dựng PC</span>
             </Link>
           </li>
         </ul>
       </div>
 
-      {/* 3. DROPDOWN MEGA MENU ĐA CỘT BUNG RA KHI HOVER */}
+      {/* 3. DROPDOWN MEGA MENU */}
       {activeMegaMenu && (
         <MegaMenuDropdown categoryKey={activeMegaMenu} onClose={closeMenus} />
       )}

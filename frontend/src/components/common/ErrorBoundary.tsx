@@ -37,103 +37,29 @@ class ErrorBoundary extends Component<Props, State> {
   public render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div
-          style={{
-            minHeight: '80vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px'
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '520px',
-              width: '100%',
-              background: 'var(--bg-surface, #ffffff)',
-              border: '1px solid var(--border-color, #cbd5e1)',
-              borderRadius: '16px',
-              padding: '36px',
-              textAlign: 'center',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.15)'
-            }}
-          >
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                background: 'rgba(239, 68, 68, 0.12)',
-                color: '#ef4444',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '20px'
-              }}
-            >
+        <div className="error-boundary-wrap" role="alert">
+          <div className="error-boundary-card">
+            <div className="error-boundary-icon">
               <AlertTriangle size={32} />
             </div>
 
-            <h2 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '10px', color: 'var(--text-main, #0f172a)' }}>
-              Đã Xảy Ra Sự Cố Hiển Thị
-            </h2>
-            <p style={{ fontSize: '14px', color: 'var(--text-muted, #64748b)', marginBottom: '24px', lineHeight: '1.6' }}>
+            <h2 className="error-boundary-title">Đã Xảy Ra Sự Cố Hiển Thị</h2>
+            <p className="error-boundary-desc">
               Hệ thống đã tự động bảo vệ ứng dụng để không làm mất dữ liệu của bạn.
               {this.state.error?.message && (
-                <code
-                  style={{
-                    display: 'block',
-                    marginTop: '10px',
-                    padding: '8px 12px',
-                    background: 'rgba(0,0,0,0.06)',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    color: '#ef4444',
-                    wordBreak: 'break-word'
-                  }}
-                >
-                  {this.state.error.message}
-                </code>
+                <code className="error-boundary-code">{this.state.error.message}</code>
               )}
             </p>
 
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button
-                onClick={this.handleReload}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 18px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color, #cbd5e1)',
-                  background: 'transparent',
-                  color: 'var(--text-main, #0f172a)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '13px'
-                }}
-              >
-                <RotateCcw size={16} /> Tải lại trang
+            <div className="error-boundary-actions">
+              <button type="button" onClick={this.handleReload} className="btn btn-outline">
+                <RotateCcw size={16} />
+                <span>Tải lại trang</span>
               </button>
 
-              <button
-                onClick={this.handleReset}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 18px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: 'linear-gradient(135deg, #0284c7, #0284c7)',
-                  color: '#ffffff',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '13px'
-                }}
-              >
-                <Home size={16} /> Về Trang Chủ
+              <button type="button" onClick={this.handleReset} className="btn btn-primary">
+                <Home size={16} />
+                <span>Về Trang Chủ</span>
               </button>
             </div>
           </div>

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mongodb:
     image: mongo:latest
@@ -8,7 +6,7 @@ services:
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_DATABASE: lightning_pc_db
+      MONGO_INITDB_DATABASE: lightningpc
     volumes:
       - mongo_data:/data/db
 

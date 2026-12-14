@@ -40,6 +40,9 @@ function App() {
                   {/* Menu Drawer trượt từ trái sang trên mobile/tablet */}
                   <MobileDrawer />
 
+                  {/* Drawer giỏ hàng trượt nhanh từ phải sang */}
+                  <CartModal />
+
                   {/* 2 Banner quảng cáo dọc 2 bên sườn (NguyenCongPC Skyscraper Ads) */}
                   <SkyscraperBanners />
 

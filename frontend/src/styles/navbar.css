@@ -1,24 +1,27 @@
 /* ==========================================================
-   ⚡ 3. NAVBAR & MEGA MENU SYSTEM
-   Author: Hoàng Đức Thiện
+   3. NAVBAR & MEGA MENU SYSTEM
+   LightningPC — UI/UX Pro Max
    ========================================================== */
 
 .site-navbar {
-  position: relative;
-  z-index: 800;
-  background: var(--bg-surface);
+  position: sticky;
+  top: 0;
+  z-index: 840;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  transition: background var(--transition-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .navbar-container {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* 1. Nút "DANH MỤC SẢN PHẨM" Cố định */
+/* 1. Nút "DANH MỤC SẢN PHẨM" */
 .category-btn-wrapper {
   position: relative;
   flex-shrink: 0;
@@ -28,42 +31,37 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #0d6efd, #0056b3);
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
   color: #ffffff;
-  padding: 10px 16px;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  font-weight: 700;
-  font-size: 13.5px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-weight: 800;
+  font-size: 13px;
   border: none;
   cursor: pointer;
-  letter-spacing: 0.5px;
-  transition: all var(--transition-fast);
-  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+  letter-spacing: 0.4px;
+  transition: filter var(--transition-fast), box-shadow var(--transition-fast);
   white-space: nowrap;
 }
 
-[data-theme="dark"] .btn-all-categories {
-  background: linear-gradient(135deg, #0096c7, #0077b6);
-  box-shadow: 0 4px 12px rgba(0, 180, 216, 0.3);
-}
-
 .btn-all-categories:hover {
-  background: linear-gradient(135deg, #0056b3, #044289);
+  filter: brightness(1.06);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
 }
 
-/* 2. Vertical Category Drawer */
+/* 2. Vertical Category Dropdown */
 .vertical-categories-menu {
   position: absolute;
   top: 100%;
   left: 0;
-  width: 260px;
+  width: 268px;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   z-index: 1000;
   overflow: hidden;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn 0.16s ease-out;
 }
 
 .vert-cat-list {
@@ -73,7 +71,7 @@
 }
 
 .vert-cat-item {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .vert-cat-item:last-child {
@@ -84,18 +82,19 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 16px;
+  padding: 9.5px 16px;
   color: var(--text-main);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .vert-cat-link:hover {
   background: var(--bg-card-hover);
   color: var(--accent-cyan);
-  padding-left: 20px;
 }
 
 .vert-cat-icon {
@@ -107,11 +106,11 @@
   flex: 1;
 }
 
-/* 3. Horizontal Navbar - Chống rớt hàng trên Laptop / Smart Display */
+/* 3. Horizontal Navbar */
 .horizontal-nav-list {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   list-style: none;
   flex: 1;
   flex-wrap: nowrap;
@@ -128,26 +127,38 @@
   flex-shrink: 0;
 }
 
+.nav-builder-item {
+  margin-left: auto;
+}
+
 .horiz-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 10px 10px;
+  gap: 5px;
+  padding: 11px 12px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-main);
   border-bottom: 2px solid transparent;
-  transition: all var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
   text-decoration: none;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
   white-space: nowrap;
 }
 
 .horiz-nav-link:hover,
 .horizontal-nav-item.active-hover .horiz-nav-link {
   color: var(--accent-cyan);
-  background: rgba(13, 110, 253, 0.08);
+  background: rgba(2, 132, 199, 0.07);
   border-bottom-color: var(--accent-cyan);
+}
+
+[data-theme="dark"] .horiz-nav-link:hover,
+[data-theme="dark"] .horizontal-nav-item.active-hover .horiz-nav-link {
+  background: rgba(34, 211, 238, 0.08);
 }
 
 .horiz-nav-link.active-link {
@@ -157,8 +168,8 @@
 }
 
 .dropdown-arrow {
-  transition: transform var(--transition-fast);
-  color: var(--text-muted);
+  transition: transform var(--transition-fast), color var(--transition-fast);
+  color: var(--text-dim);
 }
 
 .horizontal-nav-item:hover .dropdown-arrow,
@@ -169,15 +180,22 @@
 
 .highlight-builder-nav {
   color: var(--accent-orange) !important;
-  font-weight: 700;
-  margin-left: auto;
+  font-weight: 800;
   white-space: nowrap;
-  padding: 8px 12px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border-bottom: none;
+  background: rgba(217, 119, 6, 0.09);
 }
 
-.highlight-builder-nav:hover {
-  color: var(--accent-red) !important;
-  background: rgba(255, 107, 53, 0.1) !important;
+[data-theme="dark"] .highlight-builder-nav {
+  background: rgba(251, 146, 60, 0.12);
+}
+
+.highlight-builder-nav:hover,
+.highlight-builder-nav.active-link {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #ea580c, #e11d48) !important;
 }
 
 /* 4. MEGA MENU DROPDOWN */
@@ -189,13 +207,13 @@
   background: var(--bg-surface);
   border-top: 1px solid var(--border-color);
   border-bottom: 2px solid var(--accent-cyan);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   z-index: 999;
-  animation: slideDown 0.2s ease-out;
+  animation: slideDown 0.18s ease-out;
 }
 
 .mega-menu-container {
-  max-width: 1240px;
+  max-width: 1260px;
   margin: 0 auto;
   padding: 24px 20px;
   display: grid;
@@ -205,7 +223,6 @@
 
 .mega-menu-container.no-bestseller {
   grid-template-columns: 1fr;
-  max-width: 1280px;
 }
 
 .mega-menu-columns-grid {
@@ -216,7 +233,7 @@
 
 .mega-menu-columns-grid.full-grid-8 {
   grid-template-columns: repeat(4, 1fr);
-  gap: 26px 32px;
+  gap: 24px 32px;
 }
 
 .mega-menu-col {
@@ -225,13 +242,13 @@
 }
 
 .mega-col-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   text-transform: uppercase;
   color: var(--accent-cyan);
-  margin-bottom: 12px;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 10px;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: 6px;
 }
 
@@ -239,25 +256,29 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mega-item-link {
   font-size: 13px;
   color: var(--text-muted);
   text-decoration: none;
-  transition: all var(--transition-fast);
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-xs);
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
   display: block;
   line-height: 1.4;
 }
 
 .mega-item-link:hover {
   color: var(--accent-cyan);
-  transform: translateX(4px);
-  font-weight: 600;
+  background-color: var(--bg-card-hover);
 }
 
-/* Cột Bán chạy nhất */
+/* Best Sellers Column */
 .mega-menu-bestseller-col {
   background: var(--bg-alt);
   padding: 16px;
@@ -269,7 +290,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   text-transform: uppercase;
   margin-bottom: 14px;
@@ -281,7 +302,7 @@
 .bestseller-items-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .bestseller-card-mini {
@@ -293,20 +314,23 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .bestseller-card-mini:hover {
   border-color: var(--accent-cyan);
+  background: var(--bg-card-hover);
   box-shadow: var(--shadow-sm);
-  transform: translateY(-2px);
 }
 
 .bs-mini-img {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   object-fit: cover;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: #ffffff;
   flex-shrink: 0;
 }
@@ -315,17 +339,23 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .bs-mini-name {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-main);
-  line-height: 1.3;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .bs-mini-price {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--accent-red);
+  font-family: var(--font-mono);
 }

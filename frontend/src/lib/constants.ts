@@ -33,7 +33,7 @@ export const NAV_LINKS: NavLinkItem[] = [
   { label: 'Trang Chủ', path: '/' },
   { label: 'PC Gaming & Đồ Họa', path: '/pc' },
   { label: 'Laptop Gaming & Văn Phòng', path: '/laptop' },
-  { label: '⚡ Xây Dựng Cấu Hình PC', path: '/builder', highlight: true }
+  { label: 'Xây Dựng Cấu Hình PC', path: '/builder', highlight: true }
 ];
 
 // 3. Tùy chọn sắp xếp giá

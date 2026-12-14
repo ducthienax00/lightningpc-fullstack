@@ -4,7 +4,6 @@ import { UserPlus, User, Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from
 import { useAuth } from '../hooks/useAuth';
 
 const RegisterPage: React.FC = () => {
-  // === 1. STATE QUẢN LÝ DỮ LIỆU ===
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -16,10 +15,6 @@ const RegisterPage: React.FC = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  // === 2. GỌI API (EFFECTS) ===
-  // Không có
-
-  // === 3. HÀM XỬ LÝ LOGIC (HANDLERS) ===
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
@@ -44,7 +39,6 @@ const RegisterPage: React.FC = () => {
       const res = await register(name.trim(), email.trim(), password, role);
 
       if (res.success) {
-        alert('🎉 Đăng ký tài khoản thành công!');
         if (role === 'admin') {
           navigate('/admin');
         } else {
@@ -53,30 +47,28 @@ const RegisterPage: React.FC = () => {
       } else {
         setErrorMessage(res.message || 'Đăng ký không thành công!');
       }
-    } catch (err: any) {
+    } catch {
       setErrorMessage('Lỗi hệ thống khi đăng ký. Vui lòng thử lại!');
     } finally {
       setSubmitting(false);
     }
   };
 
-  // === 4. RENDER GIAO DIỆN (TSX) ===
   return (
     <div className="auth-page">
       <div className="container auth-container">
         <div className="auth-card">
           {/* Header Card */}
           <div className="auth-header">
-            <div className="auth-icon-badge">
-              <UserPlus size={26} className="text-accent" />
+            <div className="auth-icon-badge" aria-hidden="true">
+              <UserPlus size={24} className="text-accent" />
             </div>
-            <h2 className="auth-title">Đăng Ký Thành Viên</h2>
-            <p className="auth-subtitle">Trở thành thành viên của cộng đồng đam mê Lightning PC</p>
+            <h1 className="auth-title">Đăng Ký Thành Viên</h1>
+            <p className="auth-subtitle">Trở thành thành viên của cộng đồng công nghệ Lightning PC</p>
           </div>
 
-          {/* Error Alert */}
           {errorMessage && (
-            <div className="auth-error-alert">
+            <div className="auth-error-alert" role="alert">
               <AlertCircle size={18} />
               <span>{errorMessage}</span>
             </div>
@@ -85,9 +77,11 @@ const RegisterPage: React.FC = () => {
           {/* Form */}
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="name">Họ và Tên:</label>
+              <label htmlFor="name" className="form-label">
+                Họ và Tên
+              </label>
               <div className="input-with-icon">
-                <User size={18} className="field-icon" />
+                <User size={17} className="field-icon" />
                 <input
                   id="name"
                   type="text"
@@ -100,11 +94,13 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">Địa chỉ Email:</label>
+              <label htmlFor="reg-email" className="form-label">
+                Địa chỉ Email
+              </label>
               <div className="input-with-icon">
-                <Mail size={18} className="field-icon" />
+                <Mail size={17} className="field-icon" />
                 <input
-                  id="email"
+                  id="reg-email"
                   type="email"
                   placeholder="name@example.com"
                   value={email}
@@ -115,11 +111,13 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Mật khẩu:</label>
+              <label htmlFor="reg-password" className="form-label">
+                Mật khẩu
+              </label>
               <div className="input-with-icon">
-                <Lock size={18} className="field-icon" />
+                <Lock size={17} className="field-icon" />
                 <input
-                  id="password"
+                  id="reg-password"
                   type="password"
                   placeholder="Ít nhất 6 ký tự"
                   value={password}
@@ -130,9 +128,11 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="confirmPassword">Xác nhận mật khẩu:</label>
+              <label htmlFor="confirmPassword" className="form-label">
+                Xác nhận mật khẩu
+              </label>
               <div className="input-with-icon">
-                <Lock size={18} className="field-icon" />
+                <Lock size={17} className="field-icon" />
                 <input
                   id="confirmPassword"
                   type="password"
@@ -145,7 +145,9 @@ const RegisterPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="role">Loại tài khoản muốn tạo:</label>
+              <label htmlFor="role" className="form-label">
+                Loại tài khoản muốn tạo
+              </label>
               <select
                 id="role"
                 value={role}
@@ -167,7 +169,6 @@ const RegisterPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Footer Card */}
           <div className="auth-footer">
             <span>Bạn đã có tài khoản rồi? </span>
             <Link to="/login" className="auth-switch-link">
@@ -176,7 +177,7 @@ const RegisterPage: React.FC = () => {
           </div>
 
           <div className="auth-guarantee">
-            <ShieldCheck size={14} className="text-accent" />
+            <ShieldCheck size={15} className="text-accent" />
             <span>Cam kết bảo mật thông tin tài khoản 100%</span>
           </div>
         </div>
