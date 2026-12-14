@@ -1,0 +1,224 @@
+/* ==========================================================
+   ⚡ 1. VARIABLES, THEMES, RESETS & CONTAINER
+   Author: Hoàng Đức Thiện (Lightning PC)
+   ========================================================== */
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --transition-fast: 0.2s ease;
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Light Theme Mặc định */
+  --bg-main: #eaedf3;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f4fa;
+  --bg-alt: #dfe5ee;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+
+  --border-color: #cbd5e1;
+  --border-glow: rgba(13, 110, 253, 0.25);
+
+  --text-main: #0f172a;
+  --text-muted: #334155;
+  --text-dim: #64748b;
+
+  --accent-cyan: #0284c7;
+  --accent-blue: #0d6efd;
+  --accent-purple: #7928ca;
+  --accent-red: #dc2626;
+  --accent-orange: #ea580c;
+  --accent-green: #10b981;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 20px rgba(13, 110, 253, 0.15);
+}
+
+[data-theme="light"] {
+  --bg-main: #eaedf3;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f4fa;
+  --bg-alt: #dfe5ee;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+
+  --border-color: #cbd5e1;
+  --border-glow: rgba(13, 110, 253, 0.25);
+
+  --text-main: #0f172a;
+  --text-muted: #334155;
+  --text-dim: #64748b;
+
+  --accent-cyan: #0284c7;
+  --accent-blue: #0d6efd;
+  --accent-purple: #7928ca;
+  --accent-red: #dc2626;
+  --accent-orange: #ea580c;
+  --accent-green: #10b981;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 20px rgba(13, 110, 253, 0.15);
+}
+
+[data-theme="dark"] {
+  --bg-main: #0b0e14;
+  --bg-surface: #121721;
+  --bg-card: #18202c;
+  --bg-card-hover: #1f2937;
+  --bg-alt: #0e131d;
+  --bg-glass: rgba(18, 23, 33, 0.85);
+
+  --border-color: #232d3f;
+  --border-glow: rgba(0, 180, 216, 0.35);
+
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
+
+  --accent-cyan: #00d2ff;
+  --accent-blue: #0077b6;
+  --accent-purple: #9d4edd;
+  --accent-red: #ff3366;
+  --accent-orange: #ff6b35;
+  --accent-green: #10b981;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 20px rgba(0, 210, 255, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+  max-width: 100vw;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.text-accent {
+  color: var(--accent-cyan) !important;
+}
+
+.text-orange {
+  color: var(--accent-orange) !important;
+}
+
+.text-warning {
+  color: #ffb703 !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Base button styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent-cyan);
+  color: #000000;
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
+}
+
+.btn-primary:hover {
+  background: #33ddff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 210, 255, 0.45);
+}
+
+[data-theme="light"] .btn-primary {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="light"] .btn-primary:hover {
+  background: #0369a1;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

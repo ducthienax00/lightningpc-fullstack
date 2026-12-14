@@ -1,0 +1,436 @@
+/* ==========================================================
+   ⚡ 5. HERO BANNER SLIDER & SKYSCRAPER ADS
+   Author: Hoàng Đức Thiện
+   ========================================================== */
+
+.hero-slider-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+/* 1. Main Carousel Box */
+.hero-main-carousel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0d131f 0%, #151d2c 100%);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  transition: all var(--transition-smooth);
+}
+
+[data-theme="light"] .hero-main-carousel {
+  background: linear-gradient(135deg, #eef4ff 0%, #ffffff 100%);
+  border-color: #dbeafe;
+  box-shadow: 0 10px 28px rgba(13, 110, 253, 0.08);
+}
+
+.carousel-slide-content {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  padding: 32px 44px;
+  gap: 28px;
+  width: 100%;
+  animation: fadeIn 0.35s ease;
+}
+
+.carousel-text-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+}
+
+.carousel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ff007f;
+  background: rgba(255, 0, 127, 0.1);
+  border: 1px solid rgba(255, 0, 127, 0.25);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  width: fit-content;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.carousel-title {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+}
+
+.highlight-text {
+  background: linear-gradient(135deg, #0084ff, #00d2ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.carousel-desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 460px;
+}
+
+.carousel-vouchers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.voucher-pill {
+  background: rgba(255, 107, 53, 0.12);
+  border: 1px dashed var(--accent-orange);
+  color: var(--accent-orange);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+}
+
+.carousel-cta-row {
+  margin-top: 4px;
+}
+
+.carousel-image-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  position: relative;
+}
+
+.carousel-img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  transition: transform 0.4s ease;
+}
+
+.hero-main-carousel:hover .carousel-img {
+  transform: scale(1.03);
+}
+
+/* Nav Buttons & Dots */
+.carousel-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 10;
+}
+
+.carousel-nav-btn:hover {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  transform: translateY(-50%) scale(1.08);
+  color: #fff;
+}
+
+.prev-btn {
+  left: 12px;
+}
+
+.next-btn {
+  right: 12px;
+}
+
+.carousel-dots-group {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.dot-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.3);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.dot-indicator.active {
+  width: 22px;
+  background: var(--accent-cyan);
+  border-radius: 4px;
+}
+
+/* 2. Sub-Promo Cards Below */
+.hero-sub-promo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.sub-promo-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-decoration: none;
+  transition: all var(--transition-smooth);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.sub-promo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-md);
+}
+
+.sub-promo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.sub-promo-info h3 {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.sub-promo-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.sub-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(13, 110, 253, 0.12);
+  color: var(--accent-cyan);
+  width: fit-content;
+  text-transform: uppercase;
+}
+
+.sub-tag.orange {
+  background: rgba(255, 107, 53, 0.12);
+  color: var(--accent-orange);
+}
+
+.sub-btn-fake {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-top: 4px;
+}
+
+.sub-promo-thumb {
+  width: 120px;
+  height: 90px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-alt);
+  flex-shrink: 0;
+}
+
+.sub-promo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-smooth);
+}
+
+.sub-promo-card:hover .sub-promo-thumb img {
+  transform: scale(1.08);
+}
+
+/* 3. SKYSCRAPER BANNER ADS (Chỉ hiện trên PC lớn >= 1680px) */
+.skyscraper-ads-container {
+  display: none;
+}
+
+.skyscraper-banner {
+  position: fixed;
+  top: 245px;
+  width: 168px;
+  z-index: 750;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-theme="light"] .skyscraper-banner {
+  border-color: #cbd5e1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.skyscraper-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.banner-left {
+  left: calc(50% - 640px - 180px);
+}
+
+.banner-right {
+  right: calc(50% - 640px - 180px);
+}
+
+@media (min-width: 1680px) {
+  .skyscraper-ads-container {
+    display: block;
+  }
+}
+
+.skyscraper-link {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: linear-gradient(180deg, #101624, #1b2333);
+  text-align: center;
+  padding: 14px 10px;
+  height: 100%;
+}
+
+[data-theme="light"] .skyscraper-link {
+  background: linear-gradient(180deg, #ffffff, #f1f5f9);
+  border: 1px solid #cbd5e1;
+}
+
+.sky-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ff007f;
+  display: block;
+  letter-spacing: 0.5px;
+}
+
+.sky-tag.yellow {
+  color: #ffb703;
+}
+
+.skyscraper-header h4 {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.25;
+  margin: 4px 0 3px;
+}
+
+.sky-sub {
+  font-size: 11px;
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.sky-voucher-badge {
+  background: rgba(255, 51, 102, 0.12);
+  border: 1px dashed var(--accent-red);
+  border-radius: var(--radius-sm);
+  padding: 6px 4px;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sky-voucher-badge.orange {
+  background: rgba(255, 107, 53, 0.12);
+  border-color: var(--accent-orange);
+}
+
+.sky-voucher-badge span {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sky-voucher-badge strong {
+  font-size: 15px;
+  color: var(--accent-red);
+  font-weight: 900;
+}
+
+.sky-voucher-badge.orange strong {
+  color: var(--accent-orange);
+}
+
+.sky-visual {
+  width: 100%;
+  height: 150px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin: 8px 0;
+  background: #ffffff;
+}
+
+.sky-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.skyscraper-banner:hover .sky-img {
+  transform: scale(1.05);
+}
+
+.sky-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-blue);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  margin-top: 6px;
+}
+
+.sky-footer-btn.yellow {
+  background: var(--accent-orange);
+}

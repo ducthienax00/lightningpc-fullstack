@@ -1,0 +1,42 @@
+/* =================================================================
+   ⚡ LIGHTNING PC - HỆ THỐNG CSS KIẾN TRÚC MODULAR TOÀN DIỆN
+   Author: Hoàng Đức Thiện (Fullstack Developer)
+   Tập hợp đầy đủ các module CSS tường minh, dễ bảo trì và mở rộng
+   ================================================================= */
+
+/* 1. Biến giao diện, Tokens, Themes Sáng/Tối, Resets, Container */
+@import './variables.css';
+
+/* 2. Phần đầu trang: Topbar, Header Main, Logo, Search, User Info */
+@import './header.css';
+
+/* 3. Thanh điều hướng: Danh mục dọc, Navbar ngang, Mega Menu PC Builder */
+@import './navbar.css';
+
+/* 4. Thành phần di động: Mobile Drawer (Offcanvas), Bottom Navigation Bar */
+@import './mobile-nav.css';
+
+/* 5. Khối quảng cáo & Carousel: Hero Banner Slider, Sub-promos, Skyscraper */
+@import './hero.css';
+
+/* 6. Sản phẩm & Bán hàng: Product Cards, Catalog Grid, Badges, Flash Sale */
+@import './products.css';
+
+/* 7. Xây dựng cấu hình PC: PC Builder UI, Components Table, Print Build */
+@import './builder.css';
+
+/* 8. Trang kho linh kiện: Category Tabs, Toolbar Filters, Empty state */
+@import './components-page.css';
+
+/* 9. Giỏ hàng & Thanh toán: Trang Giỏ hàng E-commerce & Modal */
+@import './cart-modal.css';
+@import './cart-page.css';
+
+/* 10. Chân trang: Footer đa cột, Thông tin showroom, Chính sách, Bản quyền */
+@import './footer.css';
+
+/* 11. Xác thực & Quản trị: Login, Register, Admin Dashboard KPI, Data Table */
+@import './auth-admin.css';
+
+/* 12. Hệ thống Responsive hoàn thiện: Foldable, Mobile, Tablet, Laptop, Desktop, Smart Display */
+@import './responsive.css';
