@@ -10,13 +10,13 @@ A full-stack e-commerce web application for PCs, laptops, and hardware component
 
 ## 📸 Screenshots
 
-| Home Page | Custom PC Builder |
-| :---: | :---: |
-| ![Home Page](./screenshots/home.jpg) | ![PC Builder](./screenshots/pc-builder.jpg) |
-
-| Login Page |
+| Home Page |
 | :---: |
-| ![Login Page](./screenshots/login.png) |
+| ![Home Page](./screenshots/home.jpg) |
+
+| Custom PC Builder | Login Page |
+| :---: | :---: |
+| ![PC Builder](./screenshots/pc-builder.jpg) | ![Login Page](./screenshots/login.png) |
 
 ## ✨ Key Features & Technical Highlights
 
