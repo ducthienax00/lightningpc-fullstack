@@ -21,7 +21,13 @@ connectDB();
 const app = express();
 
 // === 1. MIDDLEWARES CƠ BẢN ===
-app.use(cors()); // Cho phép Frontend gọi API
+// CLIENT_URL: danh sách domain frontend được phép gọi API (cách nhau bởi dấu phẩy).
+// Nếu không cấu hình (môi trường dev) thì cho phép mọi origin.
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors(allowedOrigins.length > 0 ? { origin: allowedOrigins } : undefined)); // Cho phép Frontend gọi API
 app.use(express.json()); // Đọc dữ liệu JSON gửi lên
 app.use(logger); // Ghi log mọi request đến console
 

@@ -2,10 +2,11 @@ import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import User, { IUser } from '../models/User';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 // Hàm tiện ích tạo mã JWT Token
 const signToken = (id: string, role: string): string => {
-  const secret = process.env.JWT_SECRET || 'lightningpc_super_secret_jwt_key_2026_hoangducthien';
+  const secret = getJwtSecret();
   const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
   return jwt.sign({ id, role }, secret, { expiresIn: expiresIn as any });
 };

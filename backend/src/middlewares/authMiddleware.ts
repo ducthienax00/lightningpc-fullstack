@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User, { IUser } from '../models/User';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 // Mở rộng kiểu Request của Express để chứa trường `user` đã xác thực
 export interface AuthRequest extends Request {
@@ -30,7 +31,7 @@ export const protect = async (req: AuthRequest, res: Response, next: NextFunctio
   }
 
   try {
-    const secret = process.env.JWT_SECRET || 'lightningpc_super_secret_jwt_key_2026_hoangducthien';
+    const secret = getJwtSecret();
     const decoded = jwt.verify(token, secret) as JwtPayload;
 
     // Tìm kiếm người dùng trong cơ sở dữ liệu dựa trên ID giải mã từ token

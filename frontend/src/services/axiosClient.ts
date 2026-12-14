@@ -2,7 +2,8 @@ import axios, { InternalAxiosRequestConfig } from 'axios';
 
 // === CẤU HÌNH AXIOS CLIENT TOÀN CỤC (TYPESCRIPT) ===
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  // Production: đặt VITE_API_URL (vd: https://lightningpc-api.onrender.com/api)
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json'
   },
