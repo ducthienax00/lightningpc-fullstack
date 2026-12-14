@@ -1,65 +1,89 @@
-# LightningPC - Website Bán Linh Kiện & Build PC
+# ⚡ LightningPC — Fullstack E-Commerce & PC Builder Platform
 
-Dự án web thương mại điện tử bán PC, Laptop và linh kiện máy tính, tích hợp tính năng tự chọn cấu hình (PC Builder) và trang quản trị (Admin).
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?logo=node.js&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## Tính năng chính
+A full-stack e-commerce web application for PCs, laptops, and hardware components, featuring an interactive **Custom PC Builder** and a role-based **Admin Dashboard**.
 
-- **Trang chủ & Sản phẩm:** Xem danh sách PC, Laptop, linh kiện theo danh mục và xem chi tiết sản phẩm.
-- **PC Builder:** Tự chọn từng linh kiện (CPU, Mainboard, RAM, GPU, SSD, PSU, Case...) để lắp ráp cấu hình hoàn chỉnh và tính tổng tiền.
-- **Giỏ hàng:** Thêm/xóa sản phẩm, cập nhật số lượng và tính tổng đơn hàng.
-- **Xác thực & Phân quyền:** Đăng ký, đăng nhập bằng JWT + bcryptjs; phân quyền `user` và `admin`.
-- **Quản trị (Admin):** Thêm, sửa, xóa sản phẩm và linh kiện.
-- **Giao diện:** Hỗ trợ Dark/Light mode và responsive trên nhiều kích thước màn hình.
+## 📸 Screenshots
 
-## Công nghệ sử dụng
+> *(Add 2–3 screenshots of your Home Page, PC Builder, and Admin Dashboard in a `screenshots/` folder and link them here)*
 
-- **Frontend:** React 19, TypeScript, Vite, React Router, Axios, Context API, CSS.
-- **Backend:** Node.js, Express 5, TypeScript, MongoDB (Mongoose), JWT, bcryptjs.
-- **Khác:** Docker Compose (chạy MongoDB), Postman (`LightningPC_Postman_Collection.json`).
+## ✨ Key Features & Technical Highlights
 
-## Cấu trúc thư mục
+- **Interactive PC Builder:** Step-by-step component selection (CPU, Motherboard, RAM, GPU, SSD, PSU, Case) with real-time total price calculation and hardware compatibility validation (socket, RAM type, PSU wattage).
+- **E-Commerce Storefront & Cart:** Category filtering, detailed technical specs view, persistent shopping cart via Context API, and Dark/Light theme switching.
+- **Authentication & RBAC:** Secure user registration/login with JWT and `bcryptjs` password hashing, enforcing role-based access control (`user` vs. `admin`).
+- **Admin Inventory Management:** Full CRUD operations for products and PC components.
+- **AI-Assisted Workflow (`AGENTS.md`):** Configured repository-level agent instructions to standardize architecture, coding conventions, and hardware compatibility rules.
+
+## 🛠️ Tech Stack
+
+- **Frontend:** React 19, TypeScript, Vite, React Router DOM v7, Axios, Context API, Vanilla CSS.
+- **Backend:** Node.js, Express 5, TypeScript, MongoDB (Mongoose), JWT, `bcryptjs`.
+- **DevOps & Tools:** Docker Compose (MongoDB container), Postman (`LightningPC_Postman_Collection.json`).
+
+## 📂 Project Structure
 
 ```text
-├── backend/                # REST API (Express + TypeScript + MongoDB)
+├── backend/                # REST API (Express 5 + TypeScript + MongoDB)
 │   ├── src/
-│   │   ├── config/         # Kết nối database
-│   │   ├── controllers/    # Xử lý logic API
-│   │   ├── middlewares/    # Xác thực JWT & phân quyền
+│   │   ├── config/         # Database connection
+│   │   ├── controllers/    # Route handlers & business logic
+│   │   ├── middlewares/    # JWT authentication & role guards
 │   │   ├── models/         # Mongoose schemas (User, Product, Component)
-│   │   ├── routes/         # Định tuyến API
-│   │   └── seeder.ts       # Script nạp/xóa dữ liệu mẫu
-├── frontend/               # Giao diện người dùng (React + TypeScript + Vite)
+│   │   ├── routes/         # API endpoints (auth, products, builder)
+│   │   └── seeder.ts       # Sample data seeder script
+├── frontend/               # Client UI (React 19 + TypeScript + Vite)
 │   └── src/
-│       ├── components/     # Các component dùng chung
-│       ├── context/        # Quản lý state (Auth, Cart, Theme...)
-│       ├── pages/          # Các trang (Home, Builder, Cart, Admin...)
-│       └── services/       # Gọi API bằng Axios
-└── docker-compose.yml      # Khởi chạy MongoDB bằng Docker
+│       ├── components/     # Reusable UI components
+│       ├── context/        # Global state (Auth, Cart, Theme)
+│       ├── pages/          # Application pages (Home, Builder, Cart, Admin...)
+│       └── services/       # Axios API service layer
+├── AGENTS.md               # AI coding assistant workspace guidelines
+└── docker-compose.yml      # MongoDB Docker setup
 ```
 
-## Hướng dẫn cài đặt và chạy dự án
+## 🚀 Getting Started
 
-### 1. Chạy MongoDB (Docker)
+### 1. Start MongoDB (Docker)
 ```bash
 docker-compose up -d
 ```
 
-### 2. Chạy Backend
+### 2. Run Backend
 ```bash
 cd backend
 npm install
-# Tạo file .env (MONGO_URI, JWT_SECRET, PORT=5000)
-npm run data:import   # Nạp dữ liệu mẫu vào MongoDB (tùy chọn)
+```
+
+Create a `.env` file in `backend/`:
+```env
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/lightningpc
+JWT_SECRET=your_jwt_secret_key
+```
+
+Seed sample data (optional) and start the server:
+```bash
+npm run data:import
 npm run dev
 ```
 
-### 3. Chạy Frontend
+### 3. Run Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-## Tác giả
+## 📮 API Testing
 
-- **Hoàng Đức Thiện**
+Import [`LightningPC_Postman_Collection.json`](./LightningPC_Postman_Collection.json) into Postman to test all REST API endpoints (`/api/auth`, `/api/products`, `/api/builder`).
+
+## 👤 Author
+
+- **Hoàng Đức Thiện** — [GitHub](https://github.com/ducthienax00)
