@@ -17,6 +17,7 @@ export interface IProduct extends Document {
   storage?: string;
   screen?: string;
   description?: string;
+  tags?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -72,12 +73,19 @@ const productSchema: Schema<IProduct> = new Schema(
     ram: String,
     storage: String,
     screen: String,
-    description: String
+    description: String,
+    tags: {
+      type: [String],
+      default: []
+    }
   },
   {
     timestamps: true
   }
 );
+
+productSchema.index({ category: 1, price: 1 });
+productSchema.index({ name: 'text', brand: 'text', description: 'text', tags: 'text' });
 
 export const Product: Model<IProduct> = mongoose.model<IProduct>('Product', productSchema);
 export default Product;

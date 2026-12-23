@@ -82,6 +82,18 @@ export interface CartContextType {
 }
 
 // 4. Linh kiện PC Builder
+export interface ComponentSpecs {
+  vendor?: 'intel' | 'amd' | 'nvidia' | string;
+  socket?: string;
+  ramType?: 'DDR4' | 'DDR5' | string;
+  tdp?: number;
+  wattage?: number;
+  vram?: string;
+  capacity?: string;
+  formFactor?: string;
+  [key: string]: string | number | undefined;
+}
+
 export interface ComponentItem {
   _id?: string;
   id: string;
@@ -90,7 +102,8 @@ export interface ComponentItem {
   brand: string;
   price: number;
   image: string;
-  specs?: Record<string, string>;
+  specs?: ComponentSpecs;
+  description?: string;
 }
 
 export interface BuilderContextType {

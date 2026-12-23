@@ -20,13 +20,15 @@ import {
   Fan,
   Monitor,
   Keyboard,
-  Headphones
+  Headphones,
+  Bookmark
 } from 'lucide-react';
 import { useBuilder } from '../hooks/useBuilder';
 import { useCart } from '../hooks/useCart';
-import { BUILDER_COMPONENTS } from '../lib/constants';
+import { useAuth } from '../hooks/useAuth';
+import { BUILDER_COMPONENTS, BuilderComponentConfig } from '../lib/constants';
 import { formatVND } from '../lib/formatters';
-import builderService from '../services/builderService';
+import builderService, { SavedBuildItem } from '../services/builderService';
 import { ComponentItem } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -50,6 +52,17 @@ interface CompatibilityReport {
 }
 
 function detectCpuPlatform(cpu: ComponentItem): { vendor: 'intel' | 'amd' | null; socket: string | null; ramGen: 'DDR4' | 'DDR5' | null } {
+  // Ưu tiên đọc thông số chuẩn hóa từ MongoDB trước, chỉ suy luận từ tên nếu thiếu specs
+  if (cpu.specs?.socket || cpu.specs?.vendor || cpu.specs?.ramType) {
+    const vendor =
+      cpu.specs.vendor === 'intel' || cpu.specs.vendor === 'amd' ? cpu.specs.vendor : null;
+    const ramGen =
+      cpu.specs.ramType === 'DDR4' || cpu.specs.ramType === 'DDR5' ? cpu.specs.ramType : null;
+    if (vendor && cpu.specs.socket) {
+      return { vendor, socket: cpu.specs.socket, ramGen };
+    }
+  }
+
   const text = `${cpu.name} ${cpu.brand} ${JSON.stringify(cpu.specs || {})}`.toUpperCase();
   if (text.includes('LGA1851') || text.includes('CORE ULTRA')) {
     return { vendor: 'intel', socket: 'LGA1851', ramGen: 'DDR5' };
@@ -73,6 +86,17 @@ function detectCpuPlatform(cpu: ComponentItem): { vendor: 'intel' | 'amd' | null
 }
 
 function detectBoardPlatform(board: ComponentItem): { vendor: 'intel' | 'amd' | null; socket: string | null; ramGen: 'DDR4' | 'DDR5' | null } {
+  // Ưu tiên đọc thông số chuẩn hóa từ MongoDB trước
+  if (board.specs?.socket && (board.specs?.vendor === 'intel' || board.specs?.vendor === 'amd')) {
+    const ramGen =
+      board.specs.ramType === 'DDR4' || board.specs.ramType === 'DDR5' ? board.specs.ramType : null;
+    return {
+      vendor: board.specs.vendor,
+      socket: board.specs.socket,
+      ramGen
+    };
+  }
+
   const text = `${board.name} ${board.brand} ${JSON.stringify(board.specs || {})}`.toUpperCase();
   const ramGen: 'DDR4' | 'DDR5' | null = text.includes('DDR5')
     ? 'DDR5'
@@ -120,12 +144,12 @@ function estimateComponentTdp(selected: Record<string, ComponentItem | null>): C
 
   // 2. RAM Generation (DDR4 vs DDR5) Validation
   if (ram) {
+    const ramFromSpecs =
+      ram.specs?.ramType === 'DDR4' || ram.specs?.ramType === 'DDR5' ? ram.specs.ramType : null;
     const ramText = `${ram.name} ${JSON.stringify(ram.specs || {})}`.toUpperCase();
-    const selectedRamGen: 'DDR4' | 'DDR5' | null = ramText.includes('DDR5')
-      ? 'DDR5'
-      : ramText.includes('DDR4')
-      ? 'DDR4'
-      : null;
+    const selectedRamGen: 'DDR4' | 'DDR5' | null =
+      ramFromSpecs ||
+      (ramText.includes('DDR5') ? 'DDR5' : ramText.includes('DDR4') ? 'DDR4' : null);
 
     if (selectedRamGen && board) {
       const boardInfo = detectBoardPlatform(board);
@@ -152,35 +176,44 @@ function estimateComponentTdp(selected: Record<string, ComponentItem | null>): C
   }
 
   if (cpu) {
-    const cText = cpu.name.toUpperCase();
-    if (/I9|ULTRA\s*9|RYZEN\s*9/.test(cText)) tdp += 210;
-    else if (/I7|ULTRA\s*7|RYZEN\s*7/.test(cText)) tdp += 145;
-    else if (/I5|ULTRA\s*5|RYZEN\s*5/.test(cText)) tdp += 105;
-    else tdp += 65;
+    if (typeof cpu.specs?.tdp === 'number' && cpu.specs.tdp > 0) {
+      tdp += cpu.specs.tdp;
+    } else {
+      const cText = cpu.name.toUpperCase();
+      if (/I9|ULTRA\s*9|RYZEN\s*9/.test(cText)) tdp += 210;
+      else if (/I7|ULTRA\s*7|RYZEN\s*7/.test(cText)) tdp += 145;
+      else if (/I5|ULTRA\s*5|RYZEN\s*5/.test(cText)) tdp += 105;
+      else tdp += 65;
+    }
   }
 
   if (vga) {
-    const vText = vga.name.toUpperCase();
-    if (/4090|5090/.test(vText)) tdp += 450;
-    else if (/4080|5080|7900\s*XTX/.test(vText)) tdp += 320;
-    else if (/4070\s*TI|7900\s*XT|7800\s*XT/.test(vText)) tdp += 275;
-    else if (/4070|7700\s*XT|3080/.test(vText)) tdp += 220;
-    else if (/4060\s*TI|6700|7600/.test(vText)) tdp += 165;
-    else if (/4060|3060|6600|A750|A770/.test(vText)) tdp += 130;
-    else tdp += 100;
+    if (typeof vga.specs?.tdp === 'number' && vga.specs.tdp > 0) {
+      tdp += vga.specs.tdp;
+    } else {
+      const vText = vga.name.toUpperCase();
+      if (/4090|5090/.test(vText)) tdp += 450;
+      else if (/4080|5080|7900\s*XTX/.test(vText)) tdp += 320;
+      else if (/4070\s*TI|7900\s*XT|7800\s*XT/.test(vText)) tdp += 275;
+      else if (/4070|7700\s*XT|3080/.test(vText)) tdp += 220;
+      else if (/4060\s*TI|6700|7600/.test(vText)) tdp += 165;
+      else if (/4060|3060|6600|A750|A770/.test(vText)) tdp += 130;
+      else tdp += 100;
+    }
   }
 
   const recommendedPsuWatts = tdp > 0 ? Math.max(450, Math.ceil((tdp * 1.35) / 50) * 50) : 0;
 
   if (psu && recommendedPsuWatts > 0) {
-    const matchWatts = `${psu.name} ${JSON.stringify(psu.specs || {})}`.match(/(\d{3,4})\s*W/i);
-    if (matchWatts) {
-      const psuWatts = Number(matchWatts[1]);
-      if (psuWatts > 0 && psuWatts < recommendedPsuWatts) {
-        issues.push(
-          `Công suất nguồn thấp: Nguồn đang chọn (${psuWatts}W) thấp hơn mức khuyến nghị ${recommendedPsuWatts}W cho cấu hình này.`
-        );
-      }
+    let psuWatts = typeof psu.specs?.wattage === 'number' ? psu.specs.wattage : 0;
+    if (!psuWatts) {
+      const matchWatts = `${psu.name} ${JSON.stringify(psu.specs || {})}`.match(/(\d{3,4})\s*W/i);
+      if (matchWatts) psuWatts = Number(matchWatts[1]);
+    }
+    if (psuWatts > 0 && psuWatts < recommendedPsuWatts) {
+      issues.push(
+        `Công suất nguồn thấp: Nguồn đang chọn (${psuWatts}W) thấp hơn mức khuyến nghị ${recommendedPsuWatts}W cho cấu hình này.`
+      );
     }
   }
 
@@ -203,11 +236,78 @@ const BuilderPage: React.FC = () => {
   } = useBuilder();
 
   const { addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  const [builderSlots, setBuilderSlots] = useState<BuilderComponentConfig[]>(BUILDER_COMPONENTS);
+  const [serverCompatReport, setServerCompatReport] = useState<CompatibilityReport | null>(null);
+  const [savedBuilds, setSavedBuilds] = useState<SavedBuildItem[]>([]);
+  const [savingBuild, setSavingBuild] = useState<boolean>(false);
 
   const [modalRawList, setModalRawList] = useState<ComponentItem[]>([]);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
   const [modalSearch, setModalSearch] = useState<string>('');
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+
+  // Nạp danh mục slot từ MongoDB AppConfig
+  useEffect(() => {
+    builderService
+      .getStoreConfig()
+      .then((res) => {
+        if (res?.data?.builderSlots?.length) {
+          setBuilderSlots(res.data.builderSlots);
+        }
+      })
+      .catch(() => {
+        // Giữ nguyên BUILDER_COMPONENTS mặc định nếu chưa có mạng
+      });
+  }, []);
+
+  // Nạp danh sách cấu hình đã lưu khi người dùng đã đăng nhập
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setSavedBuilds([]);
+      return;
+    }
+    builderService
+      .getSavedBuilds()
+      .then((res) => setSavedBuilds(res?.data || []))
+      .catch(() => setSavedBuilds([]));
+  }, [isAuthenticated]);
+
+  // Đồng bộ kiểm tra tương thích từ Backend API (POST /api/builder/validate)
+  useEffect(() => {
+    const payload: Record<string, string | null> = {};
+    let hasAny = false;
+    Object.entries(selectedComponents).forEach(([slot, item]) => {
+      payload[slot] = item?.id || null;
+      if (item?.id) hasAny = true;
+    });
+
+    if (!hasAny) {
+      setServerCompatReport(null);
+      return;
+    }
+
+    let cancelled = false;
+    builderService
+      .validateBuild(payload)
+      .then((res) => {
+        if (!cancelled && res?.data) {
+          setServerCompatReport({
+            issues: res.data.issues,
+            estimatedTdp: res.data.estimatedTdp,
+            recommendedPsuWatts: res.data.recommendedPsuWatts
+          });
+        }
+      })
+      .catch(() => {
+        // Dự phòng dùng kết quả tính cục bộ nếu API tạm gián đoạn
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedComponents]);
 
   useEffect(() => {
     if (!activeSlotType) {
@@ -243,10 +343,39 @@ const BuilderPage: React.FC = () => {
     };
   }, [activeSlotType, setActiveSlotType]);
 
-  const compatReport = useMemo(
+  const localCompatReport = useMemo(
     () => estimateComponentTdp(selectedComponents),
     [selectedComponents]
   );
+
+  const compatReport = serverCompatReport || localCompatReport;
+
+  const handleSaveBuild = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    const buildName = window.prompt('Đặt tên cho cấu hình PC này (VD: PC Gaming 2K 30 triệu):');
+    if (!buildName || !buildName.trim()) return;
+
+    const payload: Record<string, string | null> = {};
+    Object.entries(selectedComponents).forEach(([slot, item]) => {
+      payload[slot] = item?.id || null;
+    });
+
+    try {
+      setSavingBuild(true);
+      const res = await builderService.createSavedBuild({ name: buildName.trim(), components: payload });
+      if (res?.data) {
+        setSavedBuilds((prev) => [res.data, ...prev]);
+        alert('Đã lưu cấu hình PC vào tài khoản của bạn!');
+      }
+    } catch (err: any) {
+      alert(err?.message || 'Không thể lưu cấu hình lúc này.');
+    } finally {
+      setSavingBuild(false);
+    }
+  };
 
   const handleAddAllToCart = () => {
     const success = addBuildToCart(addToCart);
@@ -261,7 +390,7 @@ const BuilderPage: React.FC = () => {
     );
   };
 
-  const currentSlotInfo = BUILDER_COMPONENTS.find((c) => c.key === activeSlotType);
+  const currentSlotInfo = builderSlots.find((c) => c.key === activeSlotType);
   const availableBrands = Array.from(new Set(modalRawList.map((item) => item.brand).filter(Boolean)));
 
   const modalList = modalRawList.filter((item) => {
@@ -304,6 +433,16 @@ const BuilderPage: React.FC = () => {
           </div>
 
           <div className="summary-actions">
+            <button
+              type="button"
+              onClick={handleSaveBuild}
+              className="btn btn-outline"
+              disabled={selectedCount === 0 || savingBuild}
+              title={isAuthenticated ? 'Lưu cấu hình vào tài khoản' : 'Đăng nhập để lưu cấu hình'}
+            >
+              <Bookmark size={16} />
+              <span>{savingBuild ? 'Đang lưu...' : `Lưu cấu hình${savedBuilds.length > 0 ? ` (${savedBuilds.length})` : ''}`}</span>
+            </button>
             <button
               type="button"
               onClick={resetBuild}
@@ -371,7 +510,7 @@ const BuilderPage: React.FC = () => {
 
         {/* 11 Component Slots */}
         <div className="builder-slots-list">
-          {BUILDER_COMPONENTS.map((slot) => {
+          {builderSlots.map((slot) => {
             const IconComponent = ICON_MAP[slot.icon] || Cpu;
             const chosenItem = selectedComponents[slot.key];
 
