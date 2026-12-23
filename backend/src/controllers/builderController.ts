@@ -1,23 +1,74 @@
 import { Request, Response } from 'express';
-import Component, { IComponent } from '../models/Component';
+import Component from '../models/Component';
 import AppConfig from '../models/AppConfig';
 import SavedBuild from '../models/SavedBuild';
 import { AuthRequest } from '../middlewares/authMiddleware';
-import { evaluateBuildCompatibility } from '../utils/compatibilityChecker';
+import {
+  BUILDER_CATALOG_KEYS,
+  CATALOG_MODELS,
+  CatalogCollectionKey,
+  SLOT_TO_COLLECTIONS
+} from '../models/catalog/catalogRegistry';
+import { CompatibilityItemInput, evaluateCompatibilityV2 } from '../seeds/compatibility';
 
-// 1. LẤY TOÀN BỘ KHO LINH KIỆN (11 NHÓM) TỪ MONGODB
+const resolveComponentsByIds = async (
+  componentsMap: Record<string, string | null>
+): Promise<Record<string, CompatibilityItemInput | null>> => {
+  const ids = Object.values(componentsMap).filter((id): id is string => Boolean(id));
+  const byId = new Map<string, CompatibilityItemInput>();
+
+  if (ids.length > 0) {
+    const v2Docs = await Promise.all(
+      BUILDER_CATALOG_KEYS.map((key) =>
+        CATALOG_MODELS[key].find({ $or: [{ id: { $in: ids } }, { sku: { $in: ids } }] }).lean()
+      )
+    );
+    v2Docs.flat().forEach((doc: any) => {
+      if (doc.id) byId.set(doc.id, doc);
+      if (doc.sku) byId.set(doc.sku, doc);
+    });
+
+    const missingIds = ids.filter((id) => !byId.has(id));
+    if (missingIds.length > 0) {
+      const legacyDocs = await Component.find({ id: { $in: missingIds } }).lean();
+      legacyDocs.forEach((doc: any) => byId.set(doc.id, doc));
+    }
+  }
+
+  const resolved: Record<string, CompatibilityItemInput | null> = {};
+  Object.entries(componentsMap).forEach(([slot, id]) => {
+    resolved[slot] = id ? byId.get(id) || null : null;
+  });
+  return resolved;
+};
+
+// 1. LẤY TOÀN BỘ KHO LINH KIỆN TỪ 16 COLLECTIONS BUILDER (CÓ FALLBACK LEGACY)
 export const getAllComponents = async (req: Request, res: Response): Promise<void> => {
   try {
-    const list = await Component.find().sort({ price: 1 });
-
-    // Gom nhóm theo field `type` để giữ nguyên format cấu trúc cho Frontend
     const grouped: Record<string, any[]> = {};
-    list.forEach((item) => {
-      if (!grouped[item.type]) {
-        grouped[item.type] = [];
+
+    const v2Results = await Promise.all(
+      BUILDER_CATALOG_KEYS.map(async (key) => ({
+        key,
+        items: await CATALOG_MODELS[key].find().sort({ price: 1 }).lean()
+      }))
+    );
+
+    let totalV2 = 0;
+    v2Results.forEach(({ key, items }) => {
+      if (items.length > 0) {
+        grouped[key] = items;
+        totalV2 += items.length;
       }
-      grouped[item.type].push(item);
     });
+
+    if (totalV2 === 0) {
+      const legacyList = await Component.find().sort({ price: 1 }).lean();
+      legacyList.forEach((item) => {
+        if (!grouped[item.type]) grouped[item.type] = [];
+        grouped[item.type].push(item);
+      });
+    }
 
     res.json({
       success: true,
@@ -28,37 +79,97 @@ export const getAllComponents = async (req: Request, res: Response): Promise<voi
   }
 };
 
-// 2. LẤY LINH KIỆN THEO LOẠI (VD: cpu, vga, ram...) TỪ MONGODB VỚI LỌC CỘNG DỒN HÃNG
+// 2. LẤY LINH KIỆN THEO LOẠI VỚI LỌC CHUYÊN BIỆT THEO SPECS & PHÂN TRANG
 export const getComponentsByType = async (req: Request, res: Response): Promise<void> => {
   try {
     const type = req.params.type as string;
-    const { search, brand } = req.query as { search?: string; brand?: string };
+    const {
+      search,
+      brand,
+      minPrice,
+      maxPrice,
+      sort,
+      socket,
+      memoryType,
+      vramGb,
+      wattage,
+      refreshRateHz,
+      wireless,
+      layout,
+      page,
+      limit
+    } = req.query as Record<string, string>;
 
-    const query: any = { type };
-
-    if (search) {
-      query.name = { $regex: search.trim(), $options: 'i' };
-    }
-
+    const query: any = {};
+    if (search) query.name = { $regex: search.trim(), $options: 'i' };
     if (brand && brand !== 'All') {
       const brandList = brand.split(',').map((b) => b.trim());
       query.brand = { $in: brandList.map((b) => new RegExp(`^${b}$`, 'i')) };
     }
+    if (minPrice || maxPrice) {
+      query.price = {};
+      if (minPrice) query.price.$gte = Number(minPrice);
+      if (maxPrice) query.price.$lte = Number(maxPrice);
+    }
 
-    const result = await Component.find(query).sort({ price: 1 });
+    // Bộ lọc chuyên biệt theo specifications
+    if (socket) query['specifications.socket'] = socket;
+    if (memoryType) query['specifications.memoryType'] = memoryType;
+    if (vramGb) query['specifications.vramGb'] = Number(vramGb);
+    if (wattage) query['specifications.wattage'] = { $gte: Number(wattage) };
+    if (refreshRateHz) query['specifications.refreshRateHz'] = { $gte: Number(refreshRateHz) };
+    if (wireless === 'true' || wireless === 'false') query['specifications.wireless'] = wireless === 'true';
+    if (layout) query['specifications.layout'] = layout;
+
+    const sortOption: Record<string, 1 | -1> =
+      sort === 'price_desc' ? { price: -1 } : sort === 'rating_desc' ? { rating: -1 } : { price: 1 };
+
+    const targetCollections: CatalogCollectionKey[] = SLOT_TO_COLLECTIONS[type] || [];
+    let items: any[] = [];
+
+    if (targetCollections.length > 0) {
+      const results = await Promise.all(
+        targetCollections.map((col) => CATALOG_MODELS[col].find(query).sort(sortOption).lean())
+      );
+      items = results.flat();
+    }
+
+    // Fallback về collection `components` cũ nếu collection v2 chưa được seed
+    if (items.length === 0) {
+      items = await Component.find({ ...query, type }).sort(sortOption).lean();
+    }
+
+    if (sort === 'price_desc') items.sort((a, b) => b.price - a.price);
+    else if (sort === 'price_asc' || !sort) items.sort((a, b) => a.price - b.price);
+
+    if (page || limit) {
+      const p = Math.max(1, Number(page) || 1);
+      const l = Math.max(1, Math.min(100, Number(limit) || 20));
+      const paged = items.slice((p - 1) * l, p * l);
+      res.json({
+        success: true,
+        type,
+        total: items.length,
+        count: paged.length,
+        page: p,
+        totalPages: Math.max(1, Math.ceil(items.length / l)),
+        data: paged
+      });
+      return;
+    }
 
     res.json({
       success: true,
       type,
-      total: result.length,
-      data: result
+      total: items.length,
+      data: items
     });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// 3. KIỂM TRA TƯƠNG THÍCH CẤU HÌNH PC TRỰC TIẾP TỪ MONGODB (DÙNG CHO WEB & AI AGENT)
+// 3. KIỂM TRA TƯƠNG THÍCH CẤU HÌNH PC (HỖ TRỢ ĐẦY ĐỦ 6 QUY TẮC V2)
 export const validateBuild = async (req: Request, res: Response): Promise<void> => {
   try {
     const { components } = req.body as { components?: Record<string, string | null> };
@@ -67,16 +178,8 @@ export const validateBuild = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    const ids = Object.values(components).filter((id): id is string => Boolean(id));
-    const dbComponents = ids.length > 0 ? await Component.find({ id: { $in: ids } }) : [];
-    const byId = new Map<string, IComponent>(dbComponents.map((c) => [c.id, c]));
-
-    const resolved: Record<string, IComponent | null> = {};
-    Object.entries(components).forEach(([slot, id]) => {
-      resolved[slot] = id ? byId.get(id) || null : null;
-    });
-
-    const report = evaluateBuildCompatibility(resolved);
+    const resolved = await resolveComponentsByIds(components);
+    const report = evaluateCompatibilityV2(resolved);
     res.json({
       success: true,
       data: report
@@ -136,14 +239,8 @@ export const createSavedBuild = async (req: AuthRequest, res: Response): Promise
       return;
     }
 
-    const dbComponents = await Component.find({ id: { $in: ids } });
-    const byId = new Map<string, IComponent>(dbComponents.map((c) => [c.id, c]));
-    const resolved: Record<string, IComponent | null> = {};
-    Object.entries(components).forEach(([slot, id]) => {
-      resolved[slot] = id ? byId.get(id) || null : null;
-    });
-
-    const report = evaluateBuildCompatibility(resolved);
+    const resolved = await resolveComponentsByIds(components);
+    const report = evaluateCompatibilityV2(resolved);
 
     const saved = await SavedBuild.create({
       user: req.user?._id,

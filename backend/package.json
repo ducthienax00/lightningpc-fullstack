@@ -8,7 +8,10 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "data:import": "tsx src/seeder.ts",
-    "data:destroy": "tsx src/seeder.ts -d"
+    "data:destroy": "tsx src/seeder.ts -d",
+    "seed": "tsx src/seeds/seed.ts",
+    "seed:dry": "tsx src/seeds/seed.ts --dry-run",
+    "seed:validate": "tsx src/seeds/validate.ts"
   },
   "keywords": [],
   "author": "Hoang Duc Thien",
